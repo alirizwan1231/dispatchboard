@@ -28,7 +28,7 @@ const LS_KEY = "dispatchboard-v1";
 function Pill({ status }: { status: LoadStatus }) {
   const m = STATUS_META[status];
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10.5px] font-bold whitespace-nowrap ${m.pill}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[12px] font-bold whitespace-nowrap ${m.pill}`}>
       <span className={`h-1.5 w-1.5 rounded-full ${m.dot}`} />{m.label}
     </span>
   );
@@ -46,7 +46,7 @@ const fmtDay = (isoDate: string) =>
 
 export default function Page() {
   return (
-    <Suspense fallback={<div className="flex min-h-screen items-center justify-center text-[14px] font-bold text-[var(--muted)]">Loading your whiteboard…</div>}>
+    <Suspense fallback={<div className="flex min-h-screen items-center justify-center text-[15px] font-bold text-[var(--muted)]">Loading your whiteboard…</div>}>
       <Home />
     </Suspense>
   );
@@ -202,14 +202,14 @@ function Home() {
     <div className="min-h-screen bg-[var(--canvas)] text-[var(--ink)]">
       <div className="mx-auto flex max-w-[1600px]">
         {/* ---------- Sidebar ---------- */}
-        <aside className="sticky top-0 hidden h-screen w-[240px] shrink-0 flex-col gap-1 overflow-y-auto border-r border-[var(--hover)] bg-[var(--sidebar)] px-3.5 py-5 lg:flex">
+        <aside className="sticky top-0 hidden h-screen w-[252px] shrink-0 flex-col gap-1 overflow-y-auto border-r border-[var(--hover)] bg-[var(--sidebar)] px-3.5 py-5 lg:flex">
           <div className="flex items-center gap-2.5 px-2">
             <span className="flex h-10 w-10 items-center justify-center rounded-[9px] bg-[#FF4D2E] text-[#FFFFFF]">
               <Route size={20} />
             </span>
             <div>
-              <p className="text-[17px] leading-tight font-bold tracking-tight">DispatchBoard</p>
-              <p className="text-[10.5px] font-semibold whitespace-nowrap text-[var(--muted)]">One whiteboard. Every load.</p>
+              <p className="text-[18px] leading-tight font-bold tracking-tight">DispatchBoard</p>
+              <p className="text-[12px] font-semibold whitespace-nowrap text-[var(--muted)]">One whiteboard. Every load.</p>
             </div>
           </div>
 
@@ -224,22 +224,22 @@ function Home() {
                 ? <span className="flex -space-x-1.5">{state.companies.slice(0, 3).map((c) => <span key={c.id} className="h-3.5 w-3.5 rounded-full border-2 border-[var(--card)]" style={{ background: c.color }} />)}</span>
                 : <span className="h-3 w-3 rounded-full" style={{ background: company(companyFilter)?.color }} />}
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] font-bold">{companyFilter === "all" ? "All Companies" : company(companyFilter)?.name}</span>
-                <span className="block text-[10.5px] font-semibold whitespace-nowrap text-[var(--muted)]">{state.companies.length} companies · {state.trucks.length} trucks</span>
+                <span className="block truncate text-[14px] font-bold">{companyFilter === "all" ? "All Companies" : company(companyFilter)?.name}</span>
+                <span className="block text-[12px] font-semibold whitespace-nowrap text-[var(--muted)]">{state.companies.length} companies · {state.trucks.length} trucks</span>
               </span>
               <ChevronDown size={16} className="text-[var(--muted)]" />
             </button>
             {companyMenu && (
               <div className="pop absolute inset-x-0 top-full z-40 mt-2 rounded-xl border border-[var(--border)] bg-[var(--raised)] p-1.5 shadow-xl shadow-black/50" role="listbox">
-                <button onClick={() => { setCompanyFilter("all"); setCompanyMenu(false); }} className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-bold hover:bg-[var(--hover)]">
+                <button onClick={() => { setCompanyFilter("all"); setCompanyMenu(false); }} className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[14px] font-bold hover:bg-[var(--hover)]">
                   <Building2 size={15} className="text-[var(--accent-text)]" /> All Companies
-                  <span className="ml-auto text-[11px] font-bold text-[var(--muted)]">{state.loads.length} loads</span>
+                  <span className="ml-auto text-[12.5px] font-bold text-[var(--muted)]">{state.loads.length} loads</span>
                 </button>
                 {state.companies.map((c) => (
-                  <button key={c.id} onClick={() => { setCompanyFilter(c.id); setCompanyMenu(false); }} className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-bold hover:bg-[var(--hover)]">
+                  <button key={c.id} onClick={() => { setCompanyFilter(c.id); setCompanyMenu(false); }} className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[14px] font-bold hover:bg-[var(--hover)]">
                     <span className="h-2.5 w-2.5 rounded-full" style={{ background: c.color }} />
                     <span className="truncate">{c.name}</span>
-                    <span className="ml-auto text-[11px] font-bold text-[var(--muted)]">{state.loads.filter((l) => l.companyId === c.id).length} loads</span>
+                    <span className="ml-auto text-[12.5px] font-bold text-[var(--muted)]">{state.loads.filter((l) => l.companyId === c.id).length} loads</span>
                   </button>
                 ))}
               </div>
@@ -254,14 +254,14 @@ function Home() {
                 <button
                   key={id}
                   onClick={() => setView(id)}
-                  className={`flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition ${
+                  className={`flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-[14px] font-semibold transition ${
                     active ? "bg-[var(--accent-tint)] text-[var(--accent-text)]" : "text-[var(--text-3)] hover:bg-[var(--hover-soft)] hover:text-[var(--ink)]"
                   }`}
                 >
                   <Icon size={16} strokeWidth={active ? 2.2 : 1.8} />
                   {label}
                   {count > 0 && (
-                    <span className={`ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold ${active ? "bg-[#FF4D2E]/20 text-[var(--accent-text)]" : "bg-[var(--chip)] text-[var(--muted)]"}`}>{count}</span>
+                    <span className={`ml-auto rounded-full px-2 py-0.5 text-[12.5px] font-bold ${active ? "bg-[#FF4D2E]/20 text-[var(--accent-text)]" : "bg-[var(--chip)] text-[var(--muted)]"}`}>{count}</span>
                   )}
                 </button>
               );
@@ -271,10 +271,10 @@ function Home() {
           {/* dark promo card */}
           <div className="relative mt-auto overflow-hidden rounded-xl border border-[#FF4D2E]/35 bg-[var(--card)] p-4">
             <div className="relative">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-tint)] px-2.5 py-1 text-[11px] font-bold text-[var(--accent-text)]"><Sparkles size={12} /> Dispatch AI</span>
-              <p className="mt-3 text-[15px] leading-snug font-bold text-[var(--ink)]">Never leave a truck empty again</p>
-              <p className="mt-1 text-[12px] leading-relaxed text-[var(--muted)]">AI matches pending loads to your closest available driver.</p>
-              <button onClick={() => askAi("Which pending loads need a driver?")} className="mt-3.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#FF4D2E] px-3.5 py-2 text-[12px] font-bold text-[#1C0A05] transition hover:bg-[#FF5F42]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-tint)] px-2.5 py-1 text-[12.5px] font-bold text-[var(--accent-text)]"><Sparkles size={12} /> Dispatch AI</span>
+              <p className="mt-3 text-[16px] leading-snug font-bold text-[var(--ink)]">Never leave a truck empty again</p>
+              <p className="mt-1 text-[13px] leading-relaxed text-[var(--muted)]">AI matches pending loads to your closest available driver.</p>
+              <button onClick={() => askAi("Which pending loads need a driver?")} className="mt-3.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#FF4D2E] px-3.5 py-2 text-[13px] font-bold text-[#1C0A05] transition hover:bg-[#FF5F42]">
                 Try it now <ArrowRight size={13} />
               </button>
             </div>
@@ -283,8 +283,8 @@ function Home() {
           <div className="mt-3 flex items-center gap-2.5 rounded-xl px-2 py-2">
             <Avatar initials="AR" color="#E64A2E" size={36} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-bold">Ali Rizwan</p>
-              <p className="text-[11px] font-semibold text-[var(--muted)]">Dispatch Manager</p>
+              <p className="truncate text-[14px] font-bold">Ali Rizwan</p>
+              <p className="text-[12.5px] font-semibold text-[var(--muted)]">Dispatch Manager</p>
             </div>
             <button aria-label="Log out" className="cursor-pointer rounded-full p-2 text-[var(--muted)] transition hover:bg-[var(--hover)] hover:text-[var(--ink)]"><LogOut size={17} /></button>
           </div>
@@ -295,10 +295,10 @@ function Home() {
           {/* mobile top bar */}
           <div className="mb-4 flex items-center gap-2.5 lg:hidden">
             <span className="flex h-9 w-9 items-center justify-center rounded-[9px] bg-[#FF4D2E] text-[#FFFFFF]"><Route size={18} /></span>
-            <p className="text-[16px] font-bold">DispatchBoard</p>
+            <p className="text-[17px] font-bold">DispatchBoard</p>
             <select
               aria-label="Company filter" value={companyFilter} onChange={(e) => setCompanyFilter(e.target.value)}
-              className="ml-auto max-w-[46vw] cursor-pointer truncate rounded-full border border-[var(--border)] bg-[var(--raised)] px-3 py-2 text-[12px] font-bold"
+              className="ml-auto max-w-[46vw] cursor-pointer truncate rounded-full border border-[var(--border)] bg-[var(--raised)] px-3 py-2 text-[13px] font-bold"
             >
               <option value="all">All Companies</option>
               {state.companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -307,7 +307,7 @@ function Home() {
           <nav className="mb-5 flex gap-1.5 overflow-x-auto pb-1 lg:hidden" aria-label="Main mobile">
             {NAV.map(({ id, label, icon: Icon }) => (
               <button key={id} onClick={() => setView(id)}
-                className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-bold ${view === id ? "bg-[var(--accent-tint)] text-[var(--accent-text)]" : "border border-[var(--border)] bg-[var(--raised)] text-[var(--text-3)]"}`}>
+                className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-[14px] font-bold ${view === id ? "bg-[var(--accent-tint)] text-[var(--accent-text)]" : "border border-[var(--border)] bg-[var(--raised)] text-[var(--text-3)]"}`}>
                 <Icon size={15} />{label}
               </button>
             ))}
@@ -317,11 +317,11 @@ function Home() {
           <header className="rise">
             <div className="flex flex-wrap items-start gap-3">
               <div className="min-w-0 flex-1 basis-full sm:basis-auto">
-                <h1 className="text-[24px] leading-tight font-bold tracking-tight text-[var(--ink)] sm:text-[28px]">
+                <h1 className="text-[26px] leading-tight font-bold tracking-tight text-[var(--ink)] sm:text-[28px]">
                   Good {new Date().getHours() < 12 ? "morning" : new Date().getHours() < 18 ? "afternoon" : "evening"}, Ali —{" "}
                   <span className="text-[var(--accent-text)]">your board is moving</span>
                 </h1>
-                <p className="mt-1 text-[13px] font-semibold text-[var(--muted)]">
+                <p className="mt-1 text-[14px] font-semibold text-[var(--muted)]">
                   {companyFilter === "all" ? "All companies" : company(companyFilter)?.name} · Week of {fmtDay(weekDates[0])} – {fmtDay(weekDates[6])} · {activeLoads} active loads
                 </p>
               </div>
@@ -331,7 +331,7 @@ function Home() {
                   <input
                     value={search} onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search loads, drivers…"
-                    className="w-[210px] rounded-lg border border-[var(--border)] bg-[var(--raised)] py-2.5 pr-4 pl-10 text-[13px] font-semibold shadow-sm transition focus:w-[260px] focus:border-[var(--border-strong)] xl:w-[250px]"
+                    className="w-[210px] rounded-lg border border-[var(--border)] bg-[var(--raised)] py-2.5 pr-4 pl-10 text-[14px] font-semibold shadow-sm transition focus:w-[260px] focus:border-[var(--border-strong)] xl:w-[250px]"
                   />
                 </label>
                 <button aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} onClick={toggleTheme}
@@ -341,10 +341,10 @@ function Home() {
                 <button aria-label="Notifications" onClick={() => showToast(`${alerts.length} alerts need attention`)}
                   className="relative cursor-pointer rounded-full border border-[var(--border)] bg-[var(--raised)] p-2.5 shadow-sm transition hover:border-[var(--border-strong)]">
                   <Bell size={18} />
-                  {alerts.length > 0 && <span className="absolute -top-0.5 -right-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-[#FFFFFF]">{alerts.length}</span>}
+                  {alerts.length > 0 && <span className="absolute -top-0.5 -right-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-red-500 px-1 text-[11.5px] font-bold text-[#FFFFFF]">{alerts.length}</span>}
                 </button>
                 <button onClick={() => setModal({ mode: "add" })}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#FF4D2E] px-4 py-2.5 text-[13px] font-bold text-[#1C0A05] shadow-lg shadow-black/40 transition hover:bg-[#FF5F42]">
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#FF4D2E] px-4 py-2.5 text-[14px] font-bold text-[#1C0A05] shadow-lg shadow-black/40 transition hover:bg-[#FF5F42]">
                   <Plus size={16} /> Add Load
                 </button>
               </div>
@@ -360,16 +360,16 @@ function Home() {
                 <input
                   value={aiQuery} onChange={(e) => setAiQuery(e.target.value)}
                   placeholder="Ask Dispatch AI — e.g. which loads still need a driver?"
-                  className="min-w-0 flex-1 bg-transparent py-2.5 text-[14px] font-semibold placeholder:text-[var(--faint)]"
+                  className="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] font-semibold placeholder:text-[var(--faint)]"
                   aria-label="Ask Dispatch AI"
                 />
-                <button type="submit" className="shrink-0 cursor-pointer rounded-full bg-[#FF4D2E] px-4 py-2 text-[12px] font-bold text-[#1C0A05] transition hover:bg-[#FF5F42]">Ask AI</button>
+                <button type="submit" className="shrink-0 cursor-pointer rounded-full bg-[#FF4D2E] px-4 py-2 text-[13px] font-bold text-[#1C0A05] transition hover:bg-[#FF5F42]">Ask AI</button>
               </form>
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
               {["Which loads need a driver?", "Best paying lane this week?", "Who is available right now?"].map((chip) => (
                 <button key={chip} onClick={() => askAi(chip)}
-                  className="cursor-pointer rounded-full border border-[var(--border-mid)] bg-[var(--card)] px-3.5 py-1.5 text-[12px] font-semibold text-[var(--text-2)] transition hover:border-[#FF4D2E]/50 hover:text-[var(--ink)]">
+                  className="cursor-pointer rounded-full border border-[var(--border-mid)] bg-[var(--card)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--text-2)] transition hover:border-[#FF4D2E]/50 hover:text-[var(--ink)]">
                   {chip}
                 </button>
               ))}
@@ -377,14 +377,14 @@ function Home() {
             {aiAnswer && (
               <div className="pop card mt-3 flex gap-3 p-4">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-tint)] text-[var(--accent-text)]"><Sparkles size={16} /></span>
-                <p className="flex-1 text-[13.5px] leading-relaxed font-semibold text-[var(--text-2)]">{aiAnswer}</p>
+                <p className="flex-1 text-[14.5px] leading-relaxed font-semibold text-[var(--text-2)]">{aiAnswer}</p>
                 <button aria-label="Dismiss AI answer" onClick={() => setAiAnswer(null)} className="h-fit cursor-pointer rounded-full p-1 text-[var(--muted)] hover:bg-[var(--hover)]"><X size={16} /></button>
               </div>
             )}
             <label className="relative mt-4 block sm:hidden">
               <Search size={16} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[var(--muted)]" />
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search loads, drivers…"
-                className="w-full rounded-lg border border-[var(--border)] bg-[var(--raised)] py-2.5 pr-4 pl-10 text-[13px] font-semibold shadow-sm" />
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--raised)] py-2.5 pr-4 pl-10 text-[14px] font-semibold shadow-sm" />
             </label>
           </header>
 
@@ -399,13 +399,13 @@ function Home() {
                   { label: "On-Time", value: "96%", delta: "+1.2%", sub: "vs target", up: true, icon: ShieldCheck, chip: "bg-[var(--green-tint)] text-[var(--green)]" },
                   { label: "Pending Loads", value: String(pendingLoads.length), delta: pendingLoads.length ? "Need driver" : "All assigned", sub: "", up: !pendingLoads.length, icon: ClipboardList, chip: "bg-[var(--amber-tint)] text-[var(--amber)]" },
                 ].map((k, i) => (
-                  <div key={k.label} className={`card px-4 py-3.5 ${i === 4 ? "max-xl:hidden" : ""}`}>
+                  <div key={k.label} className={`card px-4 py-4 ${i === 4 ? "max-xl:hidden" : ""}`}>
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-[12px] font-semibold text-[var(--muted)]">{k.label}</p>
+                      <p className="text-[13px] font-semibold text-[var(--muted)]">{k.label}</p>
                       <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${k.chip}`}><k.icon size={13} /></span>
                     </div>
-                    <p className="mt-1 text-[24px] leading-none font-semibold tracking-tight text-[var(--ink)]">{k.value}</p>
-                    <p className="mt-2 flex items-center gap-1 text-[11.5px] font-semibold">
+                    <p className="mt-1 text-[26px] leading-none font-semibold tracking-tight text-[var(--ink)]">{k.value}</p>
+                    <p className="mt-2 flex items-center gap-1 text-[13px] font-semibold">
                       <span className={`inline-flex items-center gap-0.5 ${k.up ? "text-[var(--green)]" : "text-[var(--red)]"}`}>
                         {k.up ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}{k.delta}
                       </span>
@@ -414,7 +414,7 @@ function Home() {
                   </div>
                 ))}
               </div>
-              <div className="mt-3 flex items-center gap-2 rounded-xl border border-[var(--border-soft)] bg-[var(--inset)] px-4 py-2.5 text-[12.5px] font-medium text-[var(--text-2)]">
+              <div className="mt-3 flex items-center gap-2 rounded-xl border border-[var(--border-soft)] bg-[var(--inset)] px-4 py-2.5 text-[13.5px] font-medium text-[var(--text-2)]">
                 <Sparkles size={14} className="shrink-0 text-[var(--accent-text)]" />
                 <span>
                   AI insight: {pendingLoads.length > 0
@@ -425,17 +425,17 @@ function Home() {
 
               {/* board toolbar */}
               <div className="mt-6 flex flex-wrap items-center gap-2.5">
-                <h2 className="text-[19px] font-bold tracking-tight">Weekly Whiteboard</h2>
-                <span className="hidden text-[12.5px] font-semibold text-[var(--muted)] sm:inline">Driver &amp; truck assignments</span>
+                <h2 className="text-[20px] font-bold tracking-tight">Weekly Whiteboard</h2>
+                <span className="hidden text-[13.5px] font-semibold text-[var(--muted)] sm:inline">Driver &amp; truck assignments</span>
                 <div className="ml-auto flex flex-wrap items-center gap-2">
                   <select aria-label="Status filter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}
-                    className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2 text-[12.5px] font-bold shadow-sm">
+                    className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2 text-[13.5px] font-bold shadow-sm">
                     <option value="all">Status: All</option>
                     {(Object.keys(STATUS_META) as LoadStatus[]).map((s) => <option key={s} value={s}>{STATUS_META[s].label}</option>)}
                   </select>
                   <div className="flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--raised)] p-1 shadow-sm">
                     <button aria-label="Previous week" onClick={() => setWeekOffset((w) => w - 1)} className="cursor-pointer rounded-full p-1.5 transition hover:bg-[var(--hover)]"><ChevronLeft size={16} /></button>
-                    <button onClick={() => setWeekOffset(0)} className="cursor-pointer rounded-full px-2.5 py-1 text-[12.5px] font-bold transition hover:bg-[var(--hover)]">
+                    <button onClick={() => setWeekOffset(0)} className="cursor-pointer rounded-full px-2.5 py-1 text-[13.5px] font-bold transition hover:bg-[var(--hover)]">
                       <CalendarDays size={13} className="mr-1 inline" />{fmtDay(weekDates[0])} – {fmtDay(weekDates[6])}
                     </button>
                     <button aria-label="Next week" onClick={() => setWeekOffset((w) => w + 1)} className="cursor-pointer rounded-full p-1.5 transition hover:bg-[var(--hover)]"><ChevronRight size={16} /></button>
@@ -447,13 +447,13 @@ function Home() {
                 {/* weekly grid */}
                 <div className="card overflow-hidden">
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[920px] table-fixed border-collapse">
+                    <table className="w-full min-w-[960px] table-fixed border-collapse">
                       <thead>
                         <tr className="border-b border-[var(--border-soft)] bg-[var(--inset)]">
-                          <th className="w-[178px] px-4 py-3 text-left text-[11px] font-bold tracking-wide text-[var(--muted)] uppercase">Driver / Truck</th>
+                          <th className="w-[205px] px-4 py-3.5 text-left text-[12.5px] font-bold tracking-wide text-[var(--muted)] uppercase">Driver / Truck</th>
                           {weekDates.map((date, i) => (
                             <th key={date} className="px-2 py-3 text-left">
-                              <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-bold ${date === todayIso ? "bg-[#FF4D2E] text-[#1C0A05]" : "text-[var(--text-2)]"}`}>
+                              <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-bold ${date === todayIso ? "bg-[#FF4D2E] text-[#1C0A05]" : "text-[var(--text-2)]"}`}>
                                 {DAYS[i]} · {fmtDay(date)}{date === todayIso ? " · Today" : ""}
                               </span>
                             </th>
@@ -466,35 +466,35 @@ function Home() {
                           const trk = truck(drv.truckId);
                           return (
                             <tr key={drv.id} className="border-b border-[var(--border-faint)] last:border-0">
-                              <td className="px-4 py-3 align-top">
+                              <td className="px-4 py-3.5 align-top">
                                 <div className="flex items-center gap-2.5">
                                   <Avatar initials={drv.initials} color={comp?.color ?? "#E64A2E"} />
                                   <div className="min-w-0">
-                                    <p className="truncate text-[13px] font-bold">{drv.name}</p>
-                                    <p className="flex items-center gap-1 text-[11.5px] font-semibold text-[var(--muted)]">
+                                    <p className="truncate text-[14px] font-bold">{drv.name}</p>
+                                    <p className="flex items-center gap-1 text-[13px] font-semibold text-[var(--muted)]">
                                       <span className="h-2 w-2 rounded-full" style={{ background: comp?.color }} />
                                       {trk?.unit} · {trk?.equipment}
                                     </p>
-                                    <p className="truncate text-[11px] font-semibold text-[var(--faint)]">{comp?.name}</p>
+                                    <p className="truncate text-[12.5px] font-semibold text-[var(--faint)]">{comp?.name}</p>
                                   </div>
                                 </div>
                               </td>
                               {weekDates.map((date) => {
                                 const cell = weekLoads.filter((l) => l.driverId === drv.id && l.pickupDate === date);
                                 return (
-                                  <td key={date} className={`px-1.5 py-2 align-top ${date === todayIso ? "bg-[#FF4D2E]/[0.045]" : ""}`}>
-                                    <div className="flex min-h-[74px] flex-col gap-1.5">
+                                  <td key={date} className={`px-2 py-2.5 align-top ${date === todayIso ? "bg-[#FF4D2E]/[0.045]" : ""}`}>
+                                    <div className="flex min-h-[86px] flex-col gap-2">
                                       {cell.map((l) => (
                                         <button key={l.id} onClick={() => setSelectedId(l.id)}
-                                          className={`cursor-pointer rounded-xl border p-2 text-left shadow-sm transition hover:-translate-y-px hover:shadow-md ${STATUS_META[l.status].card}`}>
-                                          <span className="flex items-center justify-between gap-1">
+                                          className={`cursor-pointer rounded-xl border p-2.5 text-left shadow-sm transition hover:-translate-y-px hover:shadow-md ${STATUS_META[l.status].card}`}>
+                                          <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                                             <Pill status={l.status} />
-                                            <span className="shrink-0 text-[11.5px] font-bold">{money(l.rate)}</span>
+                                            <span className="shrink-0 text-[13px] font-bold">{money(l.rate)}</span>
                                           </span>
-                                          <span className="mt-1.5 block text-[12px] leading-snug font-bold">
+                                          <span className="mt-1.5 block text-[13px] leading-snug font-bold">
                                             {l.origin.split(",")[0]} → {l.destination.split(",")[0]}
                                           </span>
-                                          <span className="mt-0.5 block text-[11px] font-semibold text-[var(--muted)]">
+                                          <span className="mt-0.5 block text-[12.5px] font-semibold text-[var(--muted)]">
                                             Pickup {l.pickupTime} · {l.broker}
                                           </span>
                                         </button>
@@ -503,7 +503,7 @@ function Home() {
                                         <button
                                           onClick={() => setModal({ mode: "add", driverId: drv.id, date })}
                                           aria-label={`Add load for ${drv.name} on ${fmtDay(date)}`}
-                                          className="flex min-h-[74px] cursor-pointer items-center justify-center rounded-xl border border-dashed border-[var(--border-mid)] text-[11.5px] font-bold text-[var(--faint-2)] transition hover:border-[#FF4D2E] hover:bg-[var(--hover)] hover:text-[var(--accent-text)]"
+                                          className="flex min-h-[86px] cursor-pointer items-center justify-center rounded-xl border border-dashed border-[var(--border-mid)] text-[13px] font-bold text-[var(--faint-2)] transition hover:border-[#FF4D2E] hover:bg-[var(--hover)] hover:text-[var(--accent-text)]"
                                         >
                                           <Plus size={13} className="mr-1" /> Add load
                                         </button>
@@ -516,7 +516,7 @@ function Home() {
                           );
                         })}
                         {visibleDrivers.length === 0 && (
-                          <tr><td colSpan={8} className="px-4 py-10 text-center text-[13px] font-semibold text-[var(--muted)]">No drivers for this company yet.</td></tr>
+                          <tr><td colSpan={8} className="px-4 py-10 text-center text-[14px] font-semibold text-[var(--muted)]">No drivers for this company yet.</td></tr>
                         )}
                       </tbody>
                     </table>
@@ -527,43 +527,43 @@ function Home() {
                 <div className="grid gap-4 md:grid-cols-2 min-[1500px]:grid-cols-1">
                   <div className="card p-4">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-[15px] font-bold">Pending Loads</h3>
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-700">{pendingLoads.length}</span>
+                      <h3 className="text-[16px] font-bold">Pending Loads</h3>
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[12.5px] font-bold text-amber-700">{pendingLoads.length}</span>
                     </div>
                     <div className="mt-3 flex flex-col gap-2.5">
                       {pendingLoads.map((l) => (
                         <div key={l.id} className="rounded-xl border border-[var(--border-soft)] bg-[var(--inset)] p-3">
                           <button onClick={() => setSelectedId(l.id)} className="w-full cursor-pointer text-left">
-                            <p className="text-[11px] font-bold text-[var(--faint)]">{l.ref} · {company(l.companyId)?.name}</p>
-                            <p className="mt-0.5 text-[13px] font-bold">{l.origin} → {l.destination}</p>
-                            <p className="mt-0.5 text-[12px] font-semibold text-[var(--muted)]">{money(l.rate)} · {l.miles} mi · Pickup {fmtDay(l.pickupDate)} {l.pickupTime}</p>
+                            <p className="text-[12.5px] font-bold text-[var(--faint)]">{l.ref} · {company(l.companyId)?.name}</p>
+                            <p className="mt-0.5 text-[14px] font-bold">{l.origin} → {l.destination}</p>
+                            <p className="mt-0.5 text-[13px] font-semibold text-[var(--muted)]">{money(l.rate)} · {l.miles} mi · Pickup {fmtDay(l.pickupDate)} {l.pickupTime}</p>
                           </button>
                           <button onClick={() => setModal({ mode: "assign", load: l })}
-                            className="mt-2.5 w-full cursor-pointer rounded-full bg-[#FF4D2E] py-2 text-[12px] font-bold text-[#1C0A05] transition hover:bg-[#FF5F42]">
+                            className="mt-2.5 w-full cursor-pointer rounded-full bg-[#FF4D2E] py-2 text-[13px] font-bold text-[#1C0A05] transition hover:bg-[#FF5F42]">
                             Assign driver
                           </button>
                         </div>
                       ))}
-                      {pendingLoads.length === 0 && <p className="py-3 text-center text-[12.5px] font-semibold text-[var(--muted)]">All loads assigned. Nice work.</p>}
+                      {pendingLoads.length === 0 && <p className="py-3 text-center text-[13.5px] font-semibold text-[var(--muted)]">All loads assigned. Nice work.</p>}
                     </div>
                   </div>
 
                   <div className="card p-4">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-[15px] font-bold">Alerts</h3>
-                      <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-rose-700">{alerts.length}</span>
+                      <h3 className="text-[16px] font-bold">Alerts</h3>
+                      <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[12.5px] font-bold text-rose-700">{alerts.length}</span>
                     </div>
                     <div className="mt-3 flex flex-col gap-2.5">
                       {alerts.map((a, i) => (
                         <div key={i} className={`flex gap-2.5 rounded-xl border p-3 ${a.tone === "red" ? "border-red-500/30 bg-[var(--red-tint)]" : "border-amber-500/30 bg-[var(--amber-tint)]"}`}>
                           <AlertTriangle size={16} className={`mt-0.5 shrink-0 ${a.tone === "red" ? "text-[var(--red)]" : "text-[var(--amber)]"}`} />
                           <div className="min-w-0">
-                            <p className="text-[12.5px] font-bold">{a.title}</p>
-                            <p className="text-[11.5px] leading-snug font-semibold text-[var(--muted)]">{a.sub}</p>
+                            <p className="text-[13.5px] font-bold">{a.title}</p>
+                            <p className="text-[13px] leading-snug font-semibold text-[var(--muted)]">{a.sub}</p>
                           </div>
                         </div>
                       ))}
-                      {alerts.length === 0 && <p className="py-3 text-center text-[12.5px] font-semibold text-[var(--muted)]">No alerts right now.</p>}
+                      {alerts.length === 0 && <p className="py-3 text-center text-[13.5px] font-semibold text-[var(--muted)]">No alerts right now.</p>}
                     </div>
                   </div>
                 </div>
@@ -584,8 +584,8 @@ function Home() {
 
           {view === "drivers" && (
             <section className="rise mt-6">
-              <h2 className="text-[19px] font-bold tracking-tight">Drivers</h2>
-              <p className="mt-0.5 text-[12.5px] font-semibold text-[var(--muted)]">{visibleDrivers.length} drivers across {companyFilter === "all" ? "all companies" : company(companyFilter)?.name}</p>
+              <h2 className="text-[20px] font-bold tracking-tight">Drivers</h2>
+              <p className="mt-0.5 text-[13.5px] font-semibold text-[var(--muted)]">{visibleDrivers.length} drivers across {companyFilter === "all" ? "all companies" : company(companyFilter)?.name}</p>
               <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {visibleDrivers.map((drv) => {
                   const comp = company(drv.companyId);
@@ -597,22 +597,22 @@ function Home() {
                       <div className="flex items-start gap-3">
                         <Avatar initials={drv.initials} color={comp?.color ?? "#E64A2E"} size={46} />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[15px] font-bold">{drv.name}</p>
-                          <p className="flex items-center gap-1 text-[12px] font-semibold text-[var(--muted)]">
+                          <p className="truncate text-[16px] font-bold">{drv.name}</p>
+                          <p className="flex items-center gap-1 text-[13px] font-semibold text-[var(--muted)]">
                             <span className="h-2 w-2 rounded-full" style={{ background: comp?.color }} />{comp?.name}
                           </p>
                         </div>
-                        <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                        <span className={`rounded-full px-2.5 py-1 text-[12.5px] font-bold ${
                           drv.status === "driving" ? "bg-[var(--amber-tint)] text-[var(--amber)]" : drv.status === "available" ? "bg-[var(--green-tint)] text-[var(--green)]" : "bg-[var(--zinc-tint)] text-[var(--zinc)]"}`}>
                           {drv.status === "home_time" ? "Home time" : drv.status === "off_duty" ? "Off duty" : drv.status[0].toUpperCase() + drv.status.slice(1)}
                         </span>
                       </div>
                       <div className="mt-4 grid grid-cols-3 divide-x divide-[var(--border-soft)] rounded-xl bg-[var(--inset)] py-3 text-center">
-                        <div><p className="text-[16px] font-bold">{money(rev)}</p><p className="text-[10.5px] font-bold tracking-wide text-[var(--muted)] uppercase">This week</p></div>
-                        <div><p className="text-[16px] font-bold">{myLoads.length}</p><p className="text-[10.5px] font-bold tracking-wide text-[var(--muted)] uppercase">Loads</p></div>
-                        <div><p className="flex items-center justify-center gap-1 text-[16px] font-bold"><Star size={13} className="fill-amber-400 text-[var(--amber)]" />{drv.rating.toFixed(1)}</p><p className="text-[10.5px] font-bold tracking-wide text-[var(--muted)] uppercase">Rating</p></div>
+                        <div><p className="text-[17px] font-bold">{money(rev)}</p><p className="text-[12px] font-bold tracking-wide text-[var(--muted)] uppercase">This week</p></div>
+                        <div><p className="text-[17px] font-bold">{myLoads.length}</p><p className="text-[12px] font-bold tracking-wide text-[var(--muted)] uppercase">Loads</p></div>
+                        <div><p className="flex items-center justify-center gap-1 text-[17px] font-bold"><Star size={13} className="fill-amber-400 text-[var(--amber)]" />{drv.rating.toFixed(1)}</p><p className="text-[12px] font-bold tracking-wide text-[var(--muted)] uppercase">Rating</p></div>
                       </div>
-                      <dl className="mt-4 space-y-1.5 text-[12.5px] font-semibold text-[var(--text-2)]">
+                      <dl className="mt-4 space-y-1.5 text-[13.5px] font-semibold text-[var(--text-2)]">
                         <div className="flex justify-between"><dt className="text-[var(--faint)]">Truck</dt><dd className="font-bold">{truck(drv.truckId)?.unit} · {truck(drv.truckId)?.equipment}</dd></div>
                         <div className="flex justify-between"><dt className="text-[var(--faint)]">Home base</dt><dd className="font-bold">{drv.homeBase}</dd></div>
                         <div className="flex justify-between"><dt className="text-[var(--faint)]">Phone</dt><dd className="font-bold">{drv.phone}</dd></div>
@@ -622,7 +622,7 @@ function Home() {
                         </div>
                       </dl>
                       <button onClick={() => setModal({ mode: "add", driverId: drv.id })}
-                        className="mt-4 w-full cursor-pointer rounded-full border border-[var(--border)] py-2.5 text-[12.5px] font-bold transition hover:border-[var(--border-strong)] hover:bg-[var(--hover)]">
+                        className="mt-4 w-full cursor-pointer rounded-full border border-[var(--border)] py-2.5 text-[13.5px] font-bold transition hover:border-[var(--border-strong)] hover:bg-[var(--hover)]">
                         Book a load for {drv.name.split(" ")[0]}
                       </button>
                     </article>
@@ -634,12 +634,12 @@ function Home() {
 
           {view === "trucks" && (
             <section className="rise mt-6">
-              <h2 className="text-[19px] font-bold tracking-tight">Trucks</h2>
-              <p className="mt-0.5 text-[12.5px] font-semibold text-[var(--muted)]">{availableTrucks} available · {state.trucks.filter((t) => t.status === "on_load").length} on load · {state.trucks.filter((t) => t.status === "maintenance").length} in maintenance</p>
+              <h2 className="text-[20px] font-bold tracking-tight">Trucks</h2>
+              <p className="mt-0.5 text-[13.5px] font-semibold text-[var(--muted)]">{availableTrucks} available · {state.trucks.filter((t) => t.status === "on_load").length} on load · {state.trucks.filter((t) => t.status === "maintenance").length} in maintenance</p>
               <div className="card mt-4 overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[760px] text-left">
-                    <thead><tr className="border-b border-[var(--border-soft)] bg-[var(--inset)] text-[11px] font-bold tracking-wide text-[var(--muted)] uppercase">
+                    <thead><tr className="border-b border-[var(--border-soft)] bg-[var(--inset)] text-[12.5px] font-bold tracking-wide text-[var(--muted)] uppercase">
                       <th className="px-5 py-3.5">Unit</th><th className="px-3 py-3.5">Company</th><th className="px-3 py-3.5">Equipment</th>
                       <th className="px-3 py-3.5">Status</th><th className="px-3 py-3.5">Location</th><th className="px-3 py-3.5">Driver</th>
                       <th className="px-3 py-3.5">Week revenue</th><th className="px-5 py-3.5">Insurance</th>
@@ -650,11 +650,11 @@ function Home() {
                         const rev = state.loads.filter((l) => l.truckId === t.id && weekDates.includes(l.pickupDate)).reduce((s, l) => s + l.rate, 0);
                         const insDays = Math.round((new Date(t.insuranceExpiry).getTime() - Date.now()) / 86400000);
                         return (
-                          <tr key={t.id} className="border-b border-[var(--border-faint)] text-[13px] font-semibold transition last:border-0 hover:bg-[var(--hover-soft)]">
-                            <td className="px-5 py-3.5"><span className="flex items-center gap-2.5"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--chip)] text-[var(--accent-text)]"><Truck size={17} /></span><span><span className="block font-bold">{t.unit}</span><span className="block text-[11px] text-[var(--faint)]">{t.year} {t.make}</span></span></span></td>
+                          <tr key={t.id} className="border-b border-[var(--border-faint)] text-[14px] font-semibold transition last:border-0 hover:bg-[var(--hover-soft)]">
+                            <td className="px-5 py-3.5"><span className="flex items-center gap-2.5"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--chip)] text-[var(--accent-text)]"><Truck size={17} /></span><span><span className="block font-bold">{t.unit}</span><span className="block text-[12.5px] text-[var(--faint)]">{t.year} {t.make}</span></span></span></td>
                             <td className="px-3 py-3.5"><span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ background: company(t.companyId)?.color }} />{company(t.companyId)?.name}</span></td>
                             <td className="px-3 py-3.5">{t.equipment}</td>
-                            <td className="px-3 py-3.5"><span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${t.status === "available" ? "bg-[var(--green-tint)] text-[var(--green)]" : t.status === "on_load" ? "bg-[var(--amber-tint)] text-[var(--amber)]" : "bg-[var(--red-tint)] text-[var(--red)]"}`}>{t.status === "on_load" ? "On load" : t.status[0].toUpperCase() + t.status.slice(1)}</span></td>
+                            <td className="px-3 py-3.5"><span className={`rounded-full px-2.5 py-1 text-[12.5px] font-bold ${t.status === "available" ? "bg-[var(--green-tint)] text-[var(--green)]" : t.status === "on_load" ? "bg-[var(--amber-tint)] text-[var(--amber)]" : "bg-[var(--red-tint)] text-[var(--red)]"}`}>{t.status === "on_load" ? "On load" : t.status[0].toUpperCase() + t.status.slice(1)}</span></td>
                             <td className="px-3 py-3.5"><MapPin size={13} className="mr-1 inline text-[var(--faint)]" />{t.location}</td>
                             <td className="px-3 py-3.5">{drv?.name ?? "—"}</td>
                             <td className="px-3 py-3.5 font-bold">{money(rev)}</td>
@@ -671,8 +671,8 @@ function Home() {
 
           {view === "companies" && (
             <section className="rise mt-6">
-              <h2 className="text-[19px] font-bold tracking-tight">Companies</h2>
-              <p className="mt-0.5 text-[12.5px] font-semibold text-[var(--muted)]">Every carrier you dispatch for, on one board. Click a company to filter the whole app.</p>
+              <h2 className="text-[20px] font-bold tracking-tight">Companies</h2>
+              <p className="mt-0.5 text-[13.5px] font-semibold text-[var(--muted)]">Every carrier you dispatch for, on one board. Click a company to filter the whole app.</p>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {state.companies.map((c) => {
                   const cLoads = state.loads.filter((l) => l.companyId === c.id && weekDates.includes(l.pickupDate));
@@ -683,25 +683,25 @@ function Home() {
                       <div className="flex items-start gap-3">
                         <span className="flex h-12 w-12 items-center justify-center rounded-xl text-[#FFFFFF]" style={{ background: c.color }}><Building2 size={22} /></span>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[16px] font-bold">{c.name}</p>
-                          <p className="text-[12px] font-semibold text-[var(--muted)]">{c.mc} · {c.dot} · {c.city}</p>
+                          <p className="truncate text-[17px] font-bold">{c.name}</p>
+                          <p className="text-[13px] font-semibold text-[var(--muted)]">{c.mc} · {c.dot} · {c.city}</p>
                         </div>
-                        <span className="rounded-full bg-[var(--chip)] px-2.5 py-1 text-[11px] font-bold text-[var(--accent-text)]">{c.dispatchFeePct}% dispatch fee</span>
+                        <span className="rounded-full bg-[var(--chip)] px-2.5 py-1 text-[12.5px] font-bold text-[var(--accent-text)]">{c.dispatchFeePct}% dispatch fee</span>
                       </div>
                       <div className="mt-4 grid grid-cols-4 divide-x divide-[var(--border-soft)] rounded-xl bg-[var(--inset)] py-3 text-center">
-                        <div><p className="text-[16px] font-bold">{money(rev)}</p><p className="text-[10.5px] font-bold tracking-wide text-[var(--muted)] uppercase">Week rev</p></div>
-                        <div><p className="text-[16px] font-bold">{cLoads.length}</p><p className="text-[10.5px] font-bold tracking-wide text-[var(--muted)] uppercase">Loads</p></div>
-                        <div><p className="text-[16px] font-bold">{state.trucks.filter((t) => t.companyId === c.id).length}</p><p className="text-[10.5px] font-bold tracking-wide text-[var(--muted)] uppercase">Trucks</p></div>
-                        <div><p className="text-[16px] font-bold">{money(rev * c.dispatchFeePct / 100)}</p><p className="text-[10.5px] font-bold tracking-wide text-[var(--muted)] uppercase">Your fee</p></div>
+                        <div><p className="text-[17px] font-bold">{money(rev)}</p><p className="text-[12px] font-bold tracking-wide text-[var(--muted)] uppercase">Week rev</p></div>
+                        <div><p className="text-[17px] font-bold">{cLoads.length}</p><p className="text-[12px] font-bold tracking-wide text-[var(--muted)] uppercase">Loads</p></div>
+                        <div><p className="text-[17px] font-bold">{state.trucks.filter((t) => t.companyId === c.id).length}</p><p className="text-[12px] font-bold tracking-wide text-[var(--muted)] uppercase">Trucks</p></div>
+                        <div><p className="text-[17px] font-bold">{money(rev * c.dispatchFeePct / 100)}</p><p className="text-[12px] font-bold tracking-wide text-[var(--muted)] uppercase">Your fee</p></div>
                       </div>
                       <div className="mt-4 flex items-center gap-3">
                         <span className="flex -space-x-2">
                           {cDrivers.slice(0, 4).map((d) => <span key={d.id} className="rounded-full border-2 border-[var(--card)]"><Avatar initials={d.initials} color={c.color} size={30} /></span>)}
-                          {cDrivers.length > 4 && <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full border-2 border-[var(--card)] bg-[var(--chip)] text-[11px] font-bold text-[var(--accent-text)]">+{cDrivers.length - 4}</span>}
+                          {cDrivers.length > 4 && <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full border-2 border-[var(--card)] bg-[var(--chip)] text-[12.5px] font-bold text-[var(--accent-text)]">+{cDrivers.length - 4}</span>}
                         </span>
-                        <span className="text-[12px] font-semibold text-[var(--muted)]">{cDrivers.length} drivers</span>
+                        <span className="text-[13px] font-semibold text-[var(--muted)]">{cDrivers.length} drivers</span>
                         <button onClick={() => { setCompanyFilter(c.id); setView("whiteboard"); showToast(`Board filtered to ${c.name}`); }}
-                          className="ml-auto cursor-pointer rounded-full bg-[#FF4D2E] px-4 py-2 text-[12px] font-bold text-[#1C0A05] transition hover:bg-[#FF5F42]">
+                          className="ml-auto cursor-pointer rounded-full bg-[#FF4D2E] px-4 py-2 text-[13px] font-bold text-[#1C0A05] transition hover:bg-[#FF5F42]">
                           Open board
                         </button>
                       </div>
@@ -742,10 +742,10 @@ function Home() {
               <section className="rise mt-6">
                 <div className="flex flex-wrap items-center gap-3">
                   <div>
-                    <h2 className="text-[19px] font-bold tracking-tight">Reports</h2>
-                    <p className="mt-0.5 text-[12.5px] font-semibold text-[var(--muted)]">Week of {fmtDay(weekDates[0])} – {fmtDay(weekDates[6])}</p>
+                    <h2 className="text-[20px] font-bold tracking-tight">Reports</h2>
+                    <p className="mt-0.5 text-[13.5px] font-semibold text-[var(--muted)]">Week of {fmtDay(weekDates[0])} – {fmtDay(weekDates[6])}</p>
                   </div>
-                  <button onClick={exportCsv} className="ml-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#FF4D2E] px-4 py-2.5 text-[12.5px] font-bold text-[#1C0A05] transition hover:bg-[#FF5F42]">
+                  <button onClick={exportCsv} className="ml-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#FF4D2E] px-4 py-2.5 text-[13.5px] font-bold text-[#1C0A05] transition hover:bg-[#FF5F42]">
                     <Download size={15} /> Export loads CSV
                   </button>
                 </div>
@@ -753,12 +753,12 @@ function Home() {
                 <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
                   <div className="card p-5">
                     <div className="flex items-baseline justify-between">
-                      <h3 className="text-[15px] font-bold text-[var(--ink)]">Revenue growth</h3>
-                      <p className="text-[12px] font-semibold text-[var(--muted)]">This week · <span className="text-[15px] font-bold text-[var(--ink)]">{money(byDay.reduce((s, n) => s + n, 0))}</span></p>
+                      <h3 className="text-[16px] font-bold text-[var(--ink)]">Revenue growth</h3>
+                      <p className="text-[13px] font-semibold text-[var(--muted)]">This week · <span className="text-[16px] font-bold text-[var(--ink)]">{money(byDay.reduce((s, n) => s + n, 0))}</span></p>
                     </div>
                     {/* dot-matrix chart, peak day highlighted in accent */}
                     <div className="mt-4 flex gap-3" role="img" aria-label="Daily revenue dot chart">
-                      <div className="flex h-[196px] flex-col justify-between py-0.5 text-right text-[10.5px] font-semibold text-[var(--faint)]">
+                      <div className="flex h-[196px] flex-col justify-between py-0.5 text-right text-[12px] font-semibold text-[var(--faint)]">
                         <span>{money(max)}</span><span>{money(max * 0.66)}</span><span>{money(max * 0.33)}</span><span>$0</span>
                       </div>
                       <div className="flex flex-1 items-end gap-2 sm:gap-3">
@@ -769,7 +769,7 @@ function Home() {
                           return (
                             <div key={i} className="relative flex flex-1 flex-col items-center gap-2">
                               {isPeak && (
-                                <span className="absolute -top-1 left-1/2 z-10 -translate-x-1/2 rounded-md border border-[var(--border-strong)] bg-[var(--hover)] px-2 py-1 text-[10.5px] font-bold whitespace-nowrap text-[var(--ink)] shadow-lg shadow-black/50">
+                                <span className="absolute -top-1 left-1/2 z-10 -translate-x-1/2 rounded-md border border-[var(--border-strong)] bg-[var(--hover)] px-2 py-1 text-[12px] font-bold whitespace-nowrap text-[var(--ink)] shadow-lg shadow-black/50">
                                   {DAYS[i]} · {money(v)}
                                 </span>
                               )}
@@ -780,13 +780,13 @@ function Home() {
                                   }`} />
                                 ))}
                               </div>
-                              <span className={`text-[11.5px] font-bold ${isPeak ? "text-[var(--accent-text)]" : "text-[var(--muted)]"}`}>{DAYS[i]}</span>
+                              <span className={`text-[13px] font-bold ${isPeak ? "text-[var(--accent-text)]" : "text-[var(--muted)]"}`}>{DAYS[i]}</span>
                             </div>
                           );
                         })}
                       </div>
                     </div>
-                    <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 border-t border-[var(--border-soft)] pt-3 text-[12.5px] font-semibold text-[var(--text-2)]">
+                    <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 border-t border-[var(--border-soft)] pt-3 text-[13.5px] font-semibold text-[var(--text-2)]">
                       <span>Your dispatch fees this week: <strong className="text-[var(--green)]">{money(feeTotal)}</strong></span>
                       <span>Avg rate: <strong className="text-[var(--ink)]">{money(revenue / Math.max(weekLoads.filter((l) => l.status !== "pending").length, 1))}</strong> / load</span>
                     </div>
@@ -794,7 +794,7 @@ function Home() {
 
                   {/* fleet utilization gauge */}
                   <div className="card p-5">
-                    <h3 className="text-[15px] font-bold text-[var(--ink)]">Fleet utilization</h3>
+                    <h3 className="text-[16px] font-bold text-[var(--ink)]">Fleet utilization</h3>
                     <div className="relative mx-auto mt-2 w-[230px] max-w-full">
                       <svg viewBox="0 0 200 112" className="w-full" role="img" aria-label={`Fleet utilization ${utilization} percent`}>
                         {(() => {
@@ -821,7 +821,7 @@ function Home() {
                       </svg>
                       <div className="absolute inset-x-0 bottom-0 text-center">
                         <p className="text-[30px] leading-none font-semibold tracking-tight text-[var(--ink)]">{utilization}%</p>
-                        <p className="mt-1 text-[11.5px] font-semibold text-[var(--muted)]">{truckCounts.onLoad} of {state.trucks.length} trucks on load</p>
+                        <p className="mt-1 text-[13px] font-semibold text-[var(--muted)]">{truckCounts.onLoad} of {state.trucks.length} trucks on load</p>
                       </div>
                     </div>
                     <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[var(--border-soft)] pt-3 text-center">
@@ -831,8 +831,8 @@ function Home() {
                         { label: "Maintenance", n: truckCounts.maintenance, color: "bg-amber-500" },
                       ].map((g) => (
                         <div key={g.label}>
-                          <p className="flex items-center justify-center gap-1.5 text-[11.5px] font-semibold text-[var(--muted)]"><span className={`h-2 w-2 rounded-full ${g.color}`} />{g.label}</p>
-                          <p className="mt-0.5 text-[14px] font-bold text-[var(--ink)]">{state.trucks.length ? Math.round((g.n / state.trucks.length) * 100) : 0}%</p>
+                          <p className="flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--muted)]"><span className={`h-2 w-2 rounded-full ${g.color}`} />{g.label}</p>
+                          <p className="mt-0.5 text-[15px] font-bold text-[var(--ink)]">{state.trucks.length ? Math.round((g.n / state.trucks.length) * 100) : 0}%</p>
                         </div>
                       ))}
                     </div>
@@ -841,46 +841,46 @@ function Home() {
 
                 <div className="mt-4 grid gap-4 xl:grid-cols-3">
                   <div className="card p-5">
-                    <h3 className="text-[15px] font-bold">Driver leaderboard</h3>
+                    <h3 className="text-[16px] font-bold">Driver leaderboard</h3>
                     <ul className="mt-3 space-y-2.5">
                       {leaderboard.map(({ d, rev }, i) => (
                         <li key={d.id} className="flex items-center gap-3">
-                          <span className="w-4 text-center text-[13px] font-bold text-[var(--faint)]">{i + 1}</span>
+                          <span className="w-4 text-center text-[14px] font-bold text-[var(--faint)]">{i + 1}</span>
                           <Avatar initials={d.initials} color={company(d.companyId)?.color ?? "#E64A2E"} size={34} />
-                          <span className="min-w-0 flex-1"><span className="block truncate text-[13.5px] font-bold">{d.name}</span>
-                          <span className="block text-[11.5px] font-semibold text-[var(--muted)]">{company(d.companyId)?.name}</span></span>
+                          <span className="min-w-0 flex-1"><span className="block truncate text-[14.5px] font-bold">{d.name}</span>
+                          <span className="block text-[13px] font-semibold text-[var(--muted)]">{company(d.companyId)?.name}</span></span>
                           <span className="hidden h-2 w-14 shrink-0 overflow-hidden rounded-full bg-[var(--chip)] sm:block">
                             <span className="block h-full rounded-full bg-[#FF4D2E]" style={{ width: `${leaderboard[0].rev ? (rev / leaderboard[0].rev) * 100 : 0}%` }} />
                           </span>
-                          <span className="w-16 text-right text-[13.5px] font-bold">{money(rev)}</span>
+                          <span className="w-16 text-right text-[14.5px] font-bold">{money(rev)}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
                   <div className="card p-5">
-                    <h3 className="text-[15px] font-bold">Top lanes</h3>
+                    <h3 className="text-[16px] font-bold">Top lanes</h3>
                     <ul className="mt-3 space-y-2.5">
                       {topLanes.map(([lane, v], i) => (
                         <li key={lane} className="flex items-center gap-3 rounded-xl bg-[var(--inset)] px-3.5 py-2.5">
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--chip)] text-[12px] font-bold text-[var(--accent-text)]">{i + 1}</span>
-                          <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-bold">{lane}</span>
-                          <span className="block text-[11.5px] font-semibold text-[var(--muted)]">{v.count} load{v.count > 1 ? "s" : ""}</span></span>
-                          <span className="text-[13px] font-bold">{money(v.rev)}</span>
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--chip)] text-[13px] font-bold text-[var(--accent-text)]">{i + 1}</span>
+                          <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-bold">{lane}</span>
+                          <span className="block text-[13px] font-semibold text-[var(--muted)]">{v.count} load{v.count > 1 ? "s" : ""}</span></span>
+                          <span className="text-[14px] font-bold">{money(v.rev)}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
                   <div className="card p-5">
-                    <h3 className="text-[15px] font-bold">Company breakdown</h3>
+                    <h3 className="text-[16px] font-bold">Company breakdown</h3>
                     <ul className="mt-3 space-y-3">
                       {state.companies.map((c) => {
                         const rev = state.loads.filter((l) => l.companyId === c.id && weekDates.includes(l.pickupDate) && l.status !== "pending").reduce((s, l) => s + l.rate, 0);
                         return (
                           <li key={c.id}>
-                            <div className="flex items-center gap-2 text-[13px] font-bold">
+                            <div className="flex items-center gap-2 text-[14px] font-bold">
                               <span className="h-2.5 w-2.5 rounded-full" style={{ background: c.color }} />
                               <span className="min-w-0 flex-1 truncate">{c.name}</span>
-                              <span className="text-[12px] font-semibold text-[var(--muted)]">fee {money(rev * c.dispatchFeePct / 100)}</span>
+                              <span className="text-[13px] font-semibold text-[var(--muted)]">fee {money(rev * c.dispatchFeePct / 100)}</span>
                               <span>{money(rev)}</span>
                             </div>
                             <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[var(--chip)]">
@@ -920,7 +920,7 @@ function Home() {
             />
           )}
 
-          <footer className="mt-10 pb-4 text-center text-[11.5px] font-semibold text-[var(--faint)]">
+          <footer className="mt-10 pb-4 text-center text-[13px] font-semibold text-[var(--faint)]">
             DispatchBoard · Phase 1 frontend with demo data — changes save in this browser. Backend comes in phase 2.
           </footer>
         </main>
@@ -953,7 +953,7 @@ function Home() {
       )}
 
       {toast && (
-        <div className="pop fixed bottom-5 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--hover)] px-4.5 py-3 text-[13px] font-bold text-[var(--ink)] shadow-2xl shadow-black/60" role="status">
+        <div className="pop fixed bottom-5 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--hover)] px-4.5 py-3 text-[14px] font-bold text-[var(--ink)] shadow-2xl shadow-black/60" role="status">
           <Check size={15} className="text-[var(--green)]" />{toast}
         </div>
       )}
@@ -980,25 +980,25 @@ function LoadsView({ loads, company, driverName, truckUnit, onOpen, onAdd, onExp
     <section className="rise mt-6">
       <div className="flex flex-wrap items-center gap-2.5">
         <div>
-          <h2 className="text-[19px] font-bold tracking-tight">Loads</h2>
-          <p className="mt-0.5 text-[12.5px] font-semibold text-[var(--muted)]">{rows.length} loads · {money(rows.reduce((s, l) => s + l.rate, 0))} total value</p>
+          <h2 className="text-[20px] font-bold tracking-tight">Loads</h2>
+          <p className="mt-0.5 text-[13.5px] font-semibold text-[var(--muted)]">{rows.length} loads · {money(rows.reduce((s, l) => s + l.rate, 0))} total value</p>
         </div>
         <div className="ml-auto flex flex-wrap gap-2">
           <select aria-label="Filter by status" value={filter} onChange={(e) => setFilter(e.target.value)}
-            className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2 text-[12.5px] font-bold shadow-sm">
+            className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2 text-[13.5px] font-bold shadow-sm">
             <option value="all">All statuses</option>
             {(Object.keys(STATUS_META) as LoadStatus[]).map((s) => <option key={s} value={s}>{STATUS_META[s].label}</option>)}
           </select>
           <select aria-label="Sort loads" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}
-            className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2 text-[12.5px] font-bold shadow-sm">
+            className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2 text-[13.5px] font-bold shadow-sm">
             <option value="date">Sort: Pickup date</option>
             <option value="rate">Sort: Highest rate</option>
             <option value="rpm">Sort: Best $/mile</option>
           </select>
-          <button onClick={onExport} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--raised)] px-4 py-2 text-[12.5px] font-bold shadow-sm transition hover:border-[var(--border-strong)]">
+          <button onClick={onExport} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--raised)] px-4 py-2 text-[13.5px] font-bold shadow-sm transition hover:border-[var(--border-strong)]">
             <Download size={14} /> CSV
           </button>
-          <button onClick={onAdd} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#FF4D2E] px-4 py-2 text-[12.5px] font-bold text-[#1C0A05] transition hover:bg-[#FF5F42]">
+          <button onClick={onAdd} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#FF4D2E] px-4 py-2 text-[13.5px] font-bold text-[#1C0A05] transition hover:bg-[#FF5F42]">
             <Plus size={14} /> Add Load
           </button>
         </div>
@@ -1006,7 +1006,7 @@ function LoadsView({ loads, company, driverName, truckUnit, onOpen, onAdd, onExp
       <div className="card mt-4 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-left">
-            <thead><tr className="border-b border-[var(--border-soft)] bg-[var(--inset)] text-[11px] font-bold tracking-wide text-[var(--muted)] uppercase">
+            <thead><tr className="border-b border-[var(--border-soft)] bg-[var(--inset)] text-[12.5px] font-bold tracking-wide text-[var(--muted)] uppercase">
               <th className="px-5 py-3.5">Load</th><th className="px-3 py-3.5">Lane</th><th className="px-3 py-3.5">Driver / Truck</th>
               <th className="px-3 py-3.5">Pickup</th><th className="px-3 py-3.5">Rate</th><th className="px-3 py-3.5">$/Mile</th>
               <th className="px-3 py-3.5">Broker</th><th className="px-5 py-3.5">Status</th>
@@ -1015,21 +1015,21 @@ function LoadsView({ loads, company, driverName, truckUnit, onOpen, onAdd, onExp
               {rows.map((l) => (
                 <tr key={l.id} onClick={() => onOpen(l.id)} tabIndex={0}
                   onKeyDown={(e) => e.key === "Enter" && onOpen(l.id)}
-                  className="cursor-pointer border-b border-[var(--border-faint)] text-[13px] font-semibold transition last:border-0 hover:bg-[var(--card)]">
+                  className="cursor-pointer border-b border-[var(--border-faint)] text-[14px] font-semibold transition last:border-0 hover:bg-[var(--card)]">
                   <td className="px-5 py-3.5">
                     <span className="block font-bold">{l.ref}</span>
-                    <span className="flex items-center gap-1 text-[11px] text-[var(--faint)]"><span className="h-2 w-2 rounded-full" style={{ background: company(l.companyId)?.color }} />{company(l.companyId)?.name}</span>
+                    <span className="flex items-center gap-1 text-[12.5px] text-[var(--faint)]"><span className="h-2 w-2 rounded-full" style={{ background: company(l.companyId)?.color }} />{company(l.companyId)?.name}</span>
                   </td>
-                  <td className="px-3 py-3.5"><span className="font-bold">{l.origin} → {l.destination}</span><span className="block text-[11px] text-[var(--faint)]">{l.equipment} · {l.miles} mi · {l.weight}</span></td>
-                  <td className="px-3 py-3.5">{driverName(l.driverId)}<span className="block text-[11px] text-[var(--faint)]">{truckUnit(l.truckId)}</span></td>
-                  <td className="px-3 py-3.5">{fmtDay(l.pickupDate)}<span className="block text-[11px] text-[var(--faint)]">{l.pickupTime}</span></td>
+                  <td className="px-3 py-3.5"><span className="font-bold">{l.origin} → {l.destination}</span><span className="block text-[12.5px] text-[var(--faint)]">{l.equipment} · {l.miles} mi · {l.weight}</span></td>
+                  <td className="px-3 py-3.5">{driverName(l.driverId)}<span className="block text-[12.5px] text-[var(--faint)]">{truckUnit(l.truckId)}</span></td>
+                  <td className="px-3 py-3.5">{fmtDay(l.pickupDate)}<span className="block text-[12.5px] text-[var(--faint)]">{l.pickupTime}</span></td>
                   <td className="px-3 py-3.5 font-bold">{money(l.rate)}</td>
                   <td className="px-3 py-3.5 font-bold text-[var(--accent-text)]">${(l.rate / Math.max(l.miles, 1)).toFixed(2)}</td>
                   <td className="px-3 py-3.5">{l.broker}</td>
                   <td className="px-5 py-3.5"><Pill status={l.status} /></td>
                 </tr>
               ))}
-              {rows.length === 0 && <tr><td colSpan={8} className="px-5 py-10 text-center text-[13px] font-semibold text-[var(--muted)]">No loads match these filters.</td></tr>}
+              {rows.length === 0 && <tr><td colSpan={8} className="px-5 py-10 text-center text-[14px] font-semibold text-[var(--muted)]">No loads match these filters.</td></tr>}
             </tbody>
           </table>
         </div>
@@ -1052,16 +1052,16 @@ function DocumentsView({ documents, onUpload }: {
     <section className="rise mt-6">
       <div className="flex flex-wrap items-center gap-2.5">
         <div>
-          <h2 className="text-[19px] font-bold tracking-tight">Documents</h2>
-          <p className="mt-0.5 text-[12.5px] font-semibold text-[var(--muted)]">Rate cons, BOLs, PODs, insurance, W9s — expiry tracked automatically</p>
+          <h2 className="text-[20px] font-bold tracking-tight">Documents</h2>
+          <p className="mt-0.5 text-[13.5px] font-semibold text-[var(--muted)]">Rate cons, BOLs, PODs, insurance, W9s — expiry tracked automatically</p>
         </div>
         <div className="ml-auto flex gap-2">
           <select aria-label="Filter documents" value={filter} onChange={(e) => setFilter(e.target.value)}
-            className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2 text-[12.5px] font-bold shadow-sm">
+            className="cursor-pointer rounded-full border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2 text-[13.5px] font-bold shadow-sm">
             <option value="all">All documents</option><option value="verified">Verified</option>
             <option value="pending">Pending</option><option value="expiring">Expiring</option><option value="missing">Missing</option>
           </select>
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#FF4D2E] px-4 py-2 text-[12.5px] font-bold text-[#1C0A05] transition hover:bg-[#FF5F42]">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#FF4D2E] px-4 py-2 text-[13.5px] font-bold text-[#1C0A05] transition hover:bg-[#FF5F42]">
             <Upload size={14} /> Upload
             <input type="file" className="sr-only" aria-label="Upload document"
               onChange={(e) => { const f = e.target.files?.[0]; if (f) onUpload(f.name); e.target.value = ""; }} />
@@ -1074,16 +1074,16 @@ function DocumentsView({ documents, onUpload }: {
             <li key={d.id} className="flex items-center gap-3.5 px-5 py-3.5 transition hover:bg-[var(--hover-soft)]">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--chip)] text-[var(--accent-text)]"><FileText size={18} /></span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[13.5px] font-bold">{d.name}</p>
-                <p className="text-[11.5px] font-semibold text-[var(--muted)]">{d.kind} · {d.owner} · {d.size}</p>
+                <p className="truncate text-[14.5px] font-bold">{d.name}</p>
+                <p className="text-[13px] font-semibold text-[var(--muted)]">{d.kind} · {d.owner} · {d.size}</p>
               </div>
-              <span className="hidden text-[12px] font-semibold text-[var(--muted)] sm:block">
+              <span className="hidden text-[13px] font-semibold text-[var(--muted)] sm:block">
                 {d.status === "missing" ? "Not uploaded" : `Expires ${fmtDay(d.expires)}`}
               </span>
-              <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold capitalize ${badge(d.status)}`}>{d.status}</span>
+              <span className={`rounded-full px-2.5 py-1 text-[12.5px] font-bold capitalize ${badge(d.status)}`}>{d.status}</span>
             </li>
           ))}
-          {rows.length === 0 && <li className="px-5 py-10 text-center text-[13px] font-semibold text-[var(--muted)]">No documents in this state.</li>}
+          {rows.length === 0 && <li className="px-5 py-10 text-center text-[14px] font-semibold text-[var(--muted)]">No documents in this state.</li>}
         </ul>
       </div>
     </section>
@@ -1108,7 +1108,7 @@ function SettingsView({ theme, onToggleTheme, companies, onFeeChange, onReset, s
   ];
   const Toggle = ({ k, label, sub }: { k: keyof typeof toggles; label: string; sub: string }) => (
     <div className="flex items-center gap-3 py-3">
-      <div className="flex-1"><p className="text-[13.5px] font-bold">{label}</p><p className="text-[12px] font-semibold text-[var(--muted)]">{sub}</p></div>
+      <div className="flex-1"><p className="text-[14.5px] font-bold">{label}</p><p className="text-[13px] font-semibold text-[var(--muted)]">{sub}</p></div>
       <button role="switch" aria-checked={toggles[k]} aria-label={label}
         onClick={() => { setToggles((t) => ({ ...t, [k]: !t[k] })); showToast(`${label} ${toggles[k] ? "off" : "on"}`); }}
         className={`relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition ${toggles[k] ? "bg-[#FF4D2E]" : "bg-[var(--border-strong)]"}`}>
@@ -1118,74 +1118,74 @@ function SettingsView({ theme, onToggleTheme, companies, onFeeChange, onReset, s
   );
   return (
     <section className="rise mt-6">
-      <h2 className="text-[19px] font-bold tracking-tight">Settings</h2>
-      <p className="mt-0.5 text-[12.5px] font-semibold text-[var(--muted)]">Workspace, team, dispatch fees and notifications</p>
+      <h2 className="text-[20px] font-bold tracking-tight">Settings</h2>
+      <p className="mt-0.5 text-[13.5px] font-semibold text-[var(--muted)]">Workspace, team, dispatch fees and notifications</p>
       <div className="mt-4 grid items-start gap-4 xl:grid-cols-2">
         <div className="flex flex-col gap-4">
           <div className="card p-5">
-            <h3 className="text-[15px] font-bold">Workspace</h3>
-            <label className="mt-3 block text-[12px] font-bold tracking-wide text-[var(--muted)] uppercase">Dispatch desk name</label>
+            <h3 className="text-[16px] font-bold">Workspace</h3>
+            <label className="mt-3 block text-[13px] font-bold tracking-wide text-[var(--muted)] uppercase">Dispatch desk name</label>
             <div className="mt-1.5 flex gap-2">
               <input value={workspace} onChange={(e) => setWorkspace(e.target.value)}
-                className="min-w-0 flex-1 rounded-xl border border-[var(--border)] px-3.5 py-2.5 text-[13.5px] font-semibold focus:border-[var(--border-strong)]" />
-              <button onClick={() => showToast("Workspace name saved")} className="cursor-pointer rounded-full bg-[#FF4D2E] px-4 py-2.5 text-[12.5px] font-bold text-[#1C0A05]">Save</button>
+                className="min-w-0 flex-1 rounded-xl border border-[var(--border)] px-3.5 py-2.5 text-[14.5px] font-semibold focus:border-[var(--border-strong)]" />
+              <button onClick={() => showToast("Workspace name saved")} className="cursor-pointer rounded-full bg-[#FF4D2E] px-4 py-2.5 text-[13.5px] font-bold text-[#1C0A05]">Save</button>
             </div>
-            <h3 className="mt-6 text-[15px] font-bold">Team &amp; roles</h3>
+            <h3 className="mt-6 text-[16px] font-bold">Team &amp; roles</h3>
             <ul className="mt-2 divide-y divide-[var(--border-faint)]">
               {team.map((m) => (
                 <li key={m.name} className="flex items-center gap-3 py-3">
                   <Avatar initials={m.initials} color={m.color} size={36} />
-                  <div className="flex-1"><p className="text-[13.5px] font-bold">{m.name}</p><p className="text-[12px] font-semibold text-[var(--muted)]">{m.role}</p></div>
-                  <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-700">Active</span>
+                  <div className="flex-1"><p className="text-[14.5px] font-bold">{m.name}</p><p className="text-[13px] font-semibold text-[var(--muted)]">{m.role}</p></div>
+                  <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[12.5px] font-bold text-emerald-700">Active</span>
                 </li>
               ))}
             </ul>
             <button onClick={() => showToast("Invite link copied — share it with your team")}
-              className="mt-2 w-full cursor-pointer rounded-full border border-dashed border-[var(--border-strong)] py-2.5 text-[12.5px] font-bold text-[var(--accent-text)] transition hover:bg-[var(--hover)]">
+              className="mt-2 w-full cursor-pointer rounded-full border border-dashed border-[var(--border-strong)] py-2.5 text-[13.5px] font-bold text-[var(--accent-text)] transition hover:bg-[var(--hover)]">
               + Invite dispatcher
             </button>
           </div>
           <div className="card p-5">
-            <h3 className="text-[15px] font-bold">Demo data</h3>
-            <p className="mt-1 text-[12.5px] font-semibold text-[var(--muted)]">Phase 1 runs on realistic demo data saved in this browser. Reset anytime to the original board.</p>
-            <button onClick={onReset} className="mt-3 cursor-pointer rounded-full border border-red-500/30 bg-[var(--red-tint)] px-4 py-2.5 text-[12.5px] font-bold text-rose-700 transition hover:bg-[var(--red-tint)]">
+            <h3 className="text-[16px] font-bold">Demo data</h3>
+            <p className="mt-1 text-[13.5px] font-semibold text-[var(--muted)]">Phase 1 runs on realistic demo data saved in this browser. Reset anytime to the original board.</p>
+            <button onClick={onReset} className="mt-3 cursor-pointer rounded-full border border-red-500/30 bg-[var(--red-tint)] px-4 py-2.5 text-[13.5px] font-bold text-rose-700 transition hover:bg-[var(--red-tint)]">
               Reset demo data
             </button>
           </div>
         </div>
         <div className="flex flex-col gap-4">
           <div className="card p-5">
-            <h3 className="text-[15px] font-bold">Appearance</h3>
-            <p className="mt-1 text-[12.5px] font-semibold text-[var(--muted)]">Dark is the default. Your choice is saved in this browser.</p>
+            <h3 className="text-[16px] font-bold">Appearance</h3>
+            <p className="mt-1 text-[13.5px] font-semibold text-[var(--muted)]">Dark is the default. Your choice is saved in this browser.</p>
             <div className="mt-3 grid grid-cols-2 gap-1 rounded-full border border-[var(--border)] bg-[var(--inset)] p-1" role="group" aria-label="Theme">
               {(["dark", "light"] as const).map((t) => (
                 <button key={t} onClick={() => { if (theme !== t) onToggleTheme(); }} aria-pressed={theme === t}
-                  className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-full py-2 text-[12.5px] font-bold capitalize transition ${theme === t ? "bg-[#FF4D2E] text-[#1C0A05]" : "text-[var(--muted)] hover:text-[var(--ink)]"}`}>
+                  className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-full py-2 text-[13.5px] font-bold capitalize transition ${theme === t ? "bg-[#FF4D2E] text-[#1C0A05]" : "text-[var(--muted)] hover:text-[var(--ink)]"}`}>
                   {t === "dark" ? <Moon size={14} /> : <Sun size={14} />}{t}
                 </button>
               ))}
             </div>
           </div>
           <div className="card p-5">
-            <h3 className="text-[15px] font-bold">Dispatch fee defaults</h3>
-            <p className="mt-1 text-[12.5px] font-semibold text-[var(--muted)]">Your cut per company, applied to every load automatically.</p>
+            <h3 className="text-[16px] font-bold">Dispatch fee defaults</h3>
+            <p className="mt-1 text-[13.5px] font-semibold text-[var(--muted)]">Your cut per company, applied to every load automatically.</p>
             <ul className="mt-3 space-y-3">
               {companies.map((c) => (
                 <li key={c.id} className="flex items-center gap-3">
                   <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: c.color }} />
-                  <span className="min-w-0 flex-1 truncate text-[13.5px] font-bold">{c.name}</span>
+                  <span className="min-w-0 flex-1 truncate text-[14.5px] font-bold">{c.name}</span>
                   <span className="flex items-center gap-1 rounded-xl border border-[var(--border)] px-2.5 py-1.5">
                     <input type="number" min={0} max={30} value={c.dispatchFeePct} aria-label={`Dispatch fee for ${c.name}`}
                       onChange={(e) => onFeeChange(c.id, Math.min(30, Math.max(0, Number(e.target.value) || 0)))}
-                      className="w-10 text-center text-[13px] font-bold" />
-                    <span className="text-[12px] font-bold text-[var(--muted)]">%</span>
+                      className="w-10 text-center text-[14px] font-bold" />
+                    <span className="text-[13px] font-bold text-[var(--muted)]">%</span>
                   </span>
                 </li>
               ))}
             </ul>
           </div>
           <div className="card p-5">
-            <h3 className="text-[15px] font-bold">Notifications</h3>
+            <h3 className="text-[16px] font-bold">Notifications</h3>
             <div className="divide-y divide-[var(--border-faint)]">
               <Toggle k="alerts" label="Expiry & issue alerts" sub="Insurance, medical cards, load issues" />
               <Toggle k="digest" label="Daily board digest" sub="Morning summary email at 7:00 AM" />
@@ -1219,23 +1219,23 @@ function LoadDetail({ load, company, driverName, truckUnit, onClose, onStatus, o
         <div className="bg-[var(--inset)] border-b border-[var(--border-soft)] px-5 py-4">
           <div className="flex items-start gap-2">
             <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-2 text-[11px] font-bold tracking-wide text-[var(--muted)] uppercase">
+              <p className="flex items-center gap-2 text-[12.5px] font-bold tracking-wide text-[var(--muted)] uppercase">
                 {load.ref} · {company?.name}
               </p>
-              <h3 className="mt-1 text-[19px] leading-tight font-bold tracking-tight">{load.origin} → {load.destination}</h3>
+              <h3 className="mt-1 text-[20px] leading-tight font-bold tracking-tight">{load.origin} → {load.destination}</h3>
             </div>
             <Pill status={load.status} />
             <button aria-label="Close" onClick={onClose} className="cursor-pointer rounded-full bg-[var(--raised)] p-1.5 shadow-sm transition hover:bg-[var(--hover)]"><X size={16} /></button>
           </div>
           {/* route timeline */}
-          <div className="mt-4 flex items-center gap-2 text-[12px] font-bold">
+          <div className="mt-4 flex items-center gap-2 text-[13px] font-bold">
             <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-blue-500 ring-4 ring-blue-500/20" />{load.origin}</span>
             <span className="relative h-0.5 flex-1 rounded bg-[var(--border-strong)]" />
-            <span className="rounded-full bg-[var(--raised)] px-2 py-0.5 text-[11px] font-bold shadow-sm">{load.miles} mi</span>
+            <span className="rounded-full bg-[var(--raised)] px-2 py-0.5 text-[12.5px] font-bold shadow-sm">{load.miles} mi</span>
             <span className="relative h-0.5 flex-1 rounded bg-[var(--border-strong)]" />
             <span className="flex items-center gap-1.5">{load.destination}<span className="h-2.5 w-2.5 rounded-full bg-red-500 ring-4 ring-red-500/20" /></span>
           </div>
-          <p className="mt-2 flex justify-between text-[11.5px] font-semibold text-[var(--muted)]">
+          <p className="mt-2 flex justify-between text-[13px] font-semibold text-[var(--muted)]">
             <span>Pickup {fmtDay(load.pickupDate)} · {load.pickupTime}</span>
             <span>Deliver {fmtDay(load.deliveryDate)}</span>
           </p>
@@ -1243,12 +1243,12 @@ function LoadDetail({ load, company, driverName, truckUnit, onClose, onStatus, o
 
         <div className="flex-1 overflow-y-auto px-5 py-4">
           <div className="grid grid-cols-3 divide-x divide-[var(--border-soft)] rounded-xl bg-[var(--inset)] py-3 text-center">
-            <div><p className="text-[17px] font-bold">{money(load.rate)}</p><p className="text-[10.5px] font-bold tracking-wide text-[var(--muted)] uppercase">Rate</p></div>
-            <div><p className="text-[17px] font-bold">${(load.rate / Math.max(load.miles, 1)).toFixed(2)}</p><p className="text-[10.5px] font-bold tracking-wide text-[var(--muted)] uppercase">Per mile</p></div>
-            <div><p className="text-[17px] font-bold text-[var(--green)]">{money(fee)}</p><p className="text-[10.5px] font-bold tracking-wide text-[var(--muted)] uppercase">Your {company?.dispatchFeePct}% fee</p></div>
+            <div><p className="text-[18px] font-bold">{money(load.rate)}</p><p className="text-[12px] font-bold tracking-wide text-[var(--muted)] uppercase">Rate</p></div>
+            <div><p className="text-[18px] font-bold">${(load.rate / Math.max(load.miles, 1)).toFixed(2)}</p><p className="text-[12px] font-bold tracking-wide text-[var(--muted)] uppercase">Per mile</p></div>
+            <div><p className="text-[18px] font-bold text-[var(--green)]">{money(fee)}</p><p className="text-[12px] font-bold tracking-wide text-[var(--muted)] uppercase">Your {company?.dispatchFeePct}% fee</p></div>
           </div>
 
-          <dl className="mt-4 space-y-2 text-[13px] font-semibold">
+          <dl className="mt-4 space-y-2 text-[14px] font-semibold">
             {[
               ["Driver", driverName ?? "Unassigned"],
               ["Truck", truckUnit ?? "—"],
@@ -1268,40 +1268,40 @@ function LoadDetail({ load, company, driverName, truckUnit, onClose, onStatus, o
           </dl>
 
           {load.notes && (
-            <p className="mt-4 rounded-xl border border-amber-500/30 bg-[var(--amber-tint)] px-3.5 py-2.5 text-[12.5px] leading-relaxed font-semibold text-[var(--amber-strong)]">{load.notes}</p>
+            <p className="mt-4 rounded-xl border border-amber-500/30 bg-[var(--amber-tint)] px-3.5 py-2.5 text-[13.5px] leading-relaxed font-semibold text-[var(--amber-strong)]">{load.notes}</p>
           )}
 
-          <h4 className="mt-5 text-[13px] font-bold tracking-wide uppercase">Documents</h4>
+          <h4 className="mt-5 text-[14px] font-bold tracking-wide uppercase">Documents</h4>
           <ul className="mt-2 space-y-1.5">
             {load.docs.map((d) => (
               <li key={d.kind}>
                 <button onClick={() => onToggleDoc(d.kind)}
-                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--border-soft)] px-3 py-2.5 text-left text-[13px] font-bold transition hover:border-[var(--border-strong)]">
+                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--border-soft)] px-3 py-2.5 text-left text-[14px] font-bold transition hover:border-[var(--border-strong)]">
                   <span className={`flex h-5 w-5 items-center justify-center rounded-md ${d.done ? "bg-emerald-500 text-[#FFFFFF]" : "border-2 border-[var(--border-strong)] text-transparent"}`}><Check size={13} strokeWidth={3.5} /></span>
                   {d.kind}
-                  <span className={`ml-auto text-[11px] font-bold ${d.done ? "text-[var(--green)]" : "text-[var(--faint)]"}`}>{d.done ? "On file" : "Missing"}</span>
+                  <span className={`ml-auto text-[12.5px] font-bold ${d.done ? "text-[var(--green)]" : "text-[var(--faint)]"}`}>{d.done ? "On file" : "Missing"}</span>
                 </button>
               </li>
             ))}
           </ul>
 
-          <h4 className="mt-5 text-[13px] font-bold tracking-wide uppercase">Change status</h4>
+          <h4 className="mt-5 text-[14px] font-bold tracking-wide uppercase">Change status</h4>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {(Object.keys(STATUS_META) as LoadStatus[]).map((s) => (
               <button key={s} onClick={() => onStatus(s)}
-                className={`cursor-pointer rounded-full px-3 py-1.5 text-[12px] font-bold transition ${load.status === s ? "bg-[#FF4D2E] text-[#1C0A05]" : `${STATUS_META[s].pill} hover:opacity-80`}`}>
+                className={`cursor-pointer rounded-full px-3 py-1.5 text-[13px] font-bold transition ${load.status === s ? "bg-[#FF4D2E] text-[#1C0A05]" : `${STATUS_META[s].pill} hover:opacity-80`}`}>
                 {STATUS_META[s].label}
               </button>
             ))}
           </div>
 
-          <h4 className="mt-5 text-[13px] font-bold tracking-wide uppercase">Activity</h4>
+          <h4 className="mt-5 text-[14px] font-bold tracking-wide uppercase">Activity</h4>
           <ul className="mt-2 space-y-2.5">
             {[...load.activity].reverse().map((a, i) => (
-              <li key={i} className="flex gap-2.5 text-[12.5px] font-semibold">
+              <li key={i} className="flex gap-2.5 text-[13.5px] font-semibold">
                 <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#FF4D2E]" />
                 <span className="flex-1">{a.text}</span>
-                <span className="shrink-0 text-[11px] text-[var(--faint)]">{a.at}</span>
+                <span className="shrink-0 text-[12.5px] text-[var(--faint)]">{a.at}</span>
               </li>
             ))}
           </ul>
@@ -1309,9 +1309,9 @@ function LoadDetail({ load, company, driverName, truckUnit, onClose, onStatus, o
 
         <div className="flex gap-2 border-t border-[var(--border-soft)] px-5 py-4">
           {load.driverId === null && (
-            <button onClick={onAssign} className="flex-1 cursor-pointer rounded-full bg-[#FF4D2E] py-3 text-[13px] font-bold text-[#1C0A05] transition hover:bg-[#FF5F42]">Assign driver</button>
+            <button onClick={onAssign} className="flex-1 cursor-pointer rounded-full bg-[#FF4D2E] py-3 text-[14px] font-bold text-[#1C0A05] transition hover:bg-[#FF5F42]">Assign driver</button>
           )}
-          <button onClick={onEdit} className="flex-1 cursor-pointer rounded-full border border-[var(--border)] py-3 text-[13px] font-bold transition hover:border-[var(--border-strong)] hover:bg-[var(--hover)]">Edit load</button>
+          <button onClick={onEdit} className="flex-1 cursor-pointer rounded-full border border-[var(--border)] py-3 text-[14px] font-bold transition hover:border-[var(--border-strong)] hover:bg-[var(--hover)]">Edit load</button>
         </div>
       </aside>
     </>
@@ -1381,8 +1381,8 @@ function LoadModal({ state, modal, onClose, onSave }: {
     onSave(load, !base);
   };
 
-  const inputCls = "w-full rounded-xl border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2.5 text-[13.5px] font-semibold focus:border-[var(--border-strong)]";
-  const labelCls = "mb-1.5 block text-[11.5px] font-bold tracking-wide text-[var(--muted)] uppercase";
+  const inputCls = "w-full rounded-xl border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2.5 text-[14.5px] font-semibold focus:border-[var(--border-strong)]";
+  const labelCls = "mb-1.5 block text-[13px] font-bold tracking-wide text-[var(--muted)] uppercase";
   const title = modal.mode === "assign" ? `Assign ${base?.ref} to a driver` : modal.mode === "edit" ? `Edit ${base?.ref}` : "Add a new load";
 
   return (
@@ -1391,7 +1391,7 @@ function LoadModal({ state, modal, onClose, onSave }: {
       <div className="pop fixed inset-x-3 top-[4vh] z-[60] mx-auto max-h-[92vh] w-auto max-w-[640px] overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--raised)] shadow-2xl shadow-black/60" role="dialog" aria-modal="true" aria-label={title}>
         <div className="bg-[var(--inset)] flex items-center gap-2 border-b border-[var(--border-soft)] px-6 py-4">
           <Sparkles size={18} className="text-[var(--accent-text)]" />
-          <h3 className="flex-1 text-[17px] font-bold tracking-tight">{title}</h3>
+          <h3 className="flex-1 text-[18px] font-bold tracking-tight">{title}</h3>
           <button aria-label="Close" onClick={onClose} className="cursor-pointer rounded-full bg-[var(--raised)] p-1.5 shadow-sm transition hover:bg-[var(--hover)]"><X size={16} /></button>
         </div>
         <form className="grid grid-cols-2 gap-4 px-6 py-5" onSubmit={(e) => { e.preventDefault(); submit(); }}>
@@ -1441,7 +1441,7 @@ function LoadModal({ state, modal, onClose, onSave }: {
             <label className={labelCls} htmlFor="f-miles">Miles</label>
             <input id="f-miles" type="number" min={1} className={inputCls} placeholder="781" value={form.miles} onChange={(e) => set("miles", e.target.value)} required />
           </div>
-          <div className="col-span-2 -my-1 flex items-center gap-2 rounded-xl bg-[var(--inset)] px-4 py-2.5 text-[12.5px] font-bold text-[var(--text-2)]">
+          <div className="col-span-2 -my-1 flex items-center gap-2 rounded-xl bg-[var(--inset)] px-4 py-2.5 text-[13.5px] font-bold text-[var(--text-2)]">
             <CircleDollarSign size={15} className="text-[var(--accent-text)]" />
             {rate > 0 && miles > 0
               ? <>That is <strong className="text-[var(--accent-text)]">${(rate / miles).toFixed(2)}/mile</strong> · your dispatch fee <strong className="text-[var(--green)]">{money(rate * (state.companies.find((c) => c.id === form.companyId)?.dispatchFeePct ?? 0) / 100)}</strong></>
@@ -1472,16 +1472,16 @@ function LoadModal({ state, modal, onClose, onSave }: {
             <div className="flex flex-wrap gap-1.5" id="f-status">
               {(Object.keys(STATUS_META) as LoadStatus[]).map((s) => (
                 <button type="button" key={s} onClick={() => set("status", s)}
-                  className={`cursor-pointer rounded-full px-3.5 py-2 text-[12.5px] font-bold transition ${form.status === s ? "bg-[#FF4D2E] text-[#1C0A05]" : `${STATUS_META[s].pill} hover:opacity-80`}`}>
+                  className={`cursor-pointer rounded-full px-3.5 py-2 text-[13.5px] font-bold transition ${form.status === s ? "bg-[#FF4D2E] text-[#1C0A05]" : `${STATUS_META[s].pill} hover:opacity-80`}`}>
                   {STATUS_META[s].label}
                 </button>
               ))}
             </div>
           </div>
           <div className="col-span-2 mt-1 flex gap-2">
-            <button type="button" onClick={onClose} className="cursor-pointer rounded-full border border-[var(--border)] px-5 py-3 text-[13px] font-bold transition hover:bg-[var(--hover)]">Cancel</button>
+            <button type="button" onClick={onClose} className="cursor-pointer rounded-full border border-[var(--border)] px-5 py-3 text-[14px] font-bold transition hover:bg-[var(--hover)]">Cancel</button>
             <button type="submit" disabled={!valid}
-              className="flex-1 cursor-pointer rounded-full bg-[#FF4D2E] py-3 text-[13px] font-bold text-[#1C0A05] shadow-lg shadow-black/40 transition enabled:hover:bg-[#FF5F42] disabled:cursor-not-allowed disabled:opacity-40">
+              className="flex-1 cursor-pointer rounded-full bg-[#FF4D2E] py-3 text-[14px] font-bold text-[#1C0A05] shadow-lg shadow-black/40 transition enabled:hover:bg-[#FF5F42] disabled:cursor-not-allowed disabled:opacity-40">
               {modal.mode === "assign" ? "Assign driver" : modal.mode === "edit" ? "Save changes" : "Add load to board"}
             </button>
           </div>
