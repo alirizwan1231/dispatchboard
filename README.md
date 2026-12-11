@@ -1,0 +1,81 @@
+# DispatchBoard — Dispatch Whiteboard (Phase 1: Frontend)
+
+Advanced truck dispatch whiteboard for multi-company dispatch desks:
+every company, truck, driver and load on one weekly whiteboard.
+Design follows Ali's chosen reference (SUBLY dark SaaS dashboard,
+`design-reference-dark.jpg`): near-black charcoal surfaces, hairline
+borders, compact dense layout, one orange-red accent (#FF4D2E) used
+sparingly, dark-tinted semantic status pills. No purple, no decorative
+gradients. **Dark + light themes** (dark default) with a sun/moon toggle
+in the topbar and an Appearance switch in Settings; the choice persists
+in `localStorage` (`dispatchboard-theme`) and is applied before first
+paint. Both themes share one design language via CSS variables in
+`globals.css` (`:root` = dark, `:root[data-theme="light"]` = light).
+
+## Run locally
+
+```bash
+cd ~/workspace/dispatch-whiteboard
+npm install
+npm run dev        # http://localhost:3000
+# or production:
+npm run build && npm run start
+```
+
+## What's built (all interactive, demo data)
+
+- **Whiteboard** — KPI cards (label, icon chip, big number, delta) (active loads, weekly revenue, available
+  trucks, on-time, pending) with AI insight line; weekly Mon–Sun grid
+  x drivers with color-coded load cards; week prev/next/today; company,
+  status and search filters that actually filter; pending loads with
+  Assign; alerts (insurance/medical expiry, load issues); dashed
+  "+ Add load" slots per driver/day.
+- **Load detail** — floating right panel: route timeline, rate, $/mile,
+  your dispatch fee, driver/truck/company, broker contact, rate con /
+  BOL / POD checklist, status changer, notes, activity log.
+- **Add / Edit / Assign load** — full form with live $/mile and
+  dispatch-fee preview; changes reflect across every view and KPI.
+- **Loads** — searchable, filterable, sortable table (date / rate /
+  $/mile), CSV export that really downloads.
+- **Drivers** — weekly revenue, loads, rating, truck, document expiry
+  warnings, one-click book-a-load.
+- **Trucks** — fleet table: equipment, status, location, driver,
+  weekly revenue, insurance expiry.
+- **Companies** — MC/DOT, trucks/drivers, weekly revenue, dispatch
+  fee % and your earnings; "Open board" filters the whole app.
+- **Reports** — dot-matrix daily revenue chart (peak day in accent
+  with tooltip chip), fleet-utilization semicircular gauge, top lanes, driver
+  leaderboard, company breakdown, dispatch-fee earnings, CSV export.
+- **Documents** — rate cons, BOLs, PODs, insurance, W9, CDL, medical
+  cards with verified/pending/expiring/missing states + upload UI.
+- **Settings** — workspace name, team & roles, per-company dispatch
+  fee defaults (editable, live), notification toggles, reset demo data.
+- **Dispatch AI bar** — answers from live board data (pending loads,
+  available drivers, best $/mile lane) with suggestion chips.
+- State persists in `localStorage`; refresh keeps your changes.
+
+Demo seed: 4 companies, 8 drivers, 10 trucks, 19 loads for the
+current week (dates generated relative to today, so the board is
+always "this week").
+
+## Structure
+
+```
+src/lib/data.ts     Typed models + seed data (the data layer)
+src/app/page.tsx    App shell + all views + detail panel + modal
+src/app/layout.tsx  Font (Inter) + metadata + theme init script
+src/app/globals.css Theme tokens (dark + light CSS variables)
+screenshots/        Verified screenshots (dark/light, 1440/1280/375, detail, reports, modal)
+```
+
+Stack: Next.js (App Router) + TypeScript + Tailwind CSS 4 + lucide-react.
+No chart library — charts are hand-rolled.
+
+## Next (Phase 2: backend)
+
+1. Auth + multi-tenant workspaces (company isolation, roles).
+2. Database (Postgres/Supabase free tier) replacing `seedState()` /
+   localStorage — components only depend on the types in `src/lib/data.ts`.
+3. Real document storage (rate con / BOL / POD uploads).
+4. Driver SMS/email updates, weekly owner/driver PDF reports.
+5. Deploy (Vercel) + landing page for the done-for-you service offer.
