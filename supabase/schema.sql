@@ -360,3 +360,10 @@ alter table public.trucks replica identity full;
 alter table public.drivers replica identity full;
 alter table public.loads replica identity full;
 alter table public.documents replica identity full;
+
+-- ---------------------------------------------------------------- grants
+-- RLS policies guard rows, but PostgREST roles also need table privileges.
+grant select, insert, update, delete on
+  public.workspaces, public.profiles, public.workspace_members,
+  public.companies, public.trucks, public.drivers, public.loads, public.documents
+to authenticated;
