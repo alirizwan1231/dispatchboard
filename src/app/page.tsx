@@ -8,8 +8,14 @@ import {
   Settings, ShieldCheck, Sparkles, Star, Sun, Truck, Upload, UserRound, Users, X,
 } from "lucide-react";
 import {
-  AppState, Company, Load, LoadStatus, STATUS_META, addDays, iso, mondayOf, money, seedState,
+  AppState, Company, Load, LoadStatus, STATUS_META, addDays, iso, mondayOf, money,
 } from "@/lib/data";
+import { supabase, supabaseConfigured } from "@/lib/supabase";
+import {
+  WorkspaceInfo, addDocumentRow, createWorkspace, fetchBoard, fetchWorkspaces,
+  saveLoadRow, seedSampleData, subscribeBoard, updateCompanyFee,
+} from "@/lib/db";
+import type { User } from "@supabase/supabase-js";
 
 type View = "whiteboard" | "loads" | "drivers" | "trucks" | "companies" | "reports" | "documents" | "settings";
 const NAV: { id: View; label: string; icon: typeof LayoutDashboard }[] = [
@@ -23,7 +29,7 @@ const NAV: { id: View; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "settings", label: "Settings", icon: Settings },
 ];
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const LS_KEY = "dispatchboard-v1";
+const EMPTY_STATE: AppState = { companies: [], drivers: [], trucks: [], loads: [], documents: [] };
 
 function Pill({ status }: { status: LoadStatus }) {
   const m = STATUS_META[status];
@@ -53,8 +59,13 @@ export default function Page() {
 }
 
 function Home() {
-  const [state, setState] = useState<AppState>(() => seedState());
-  const [hydrated, setHydrated] = useState(false);
+  const [state, setState] = useState<AppState>(EMPTY_STATE);
+  const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [workspace, setWorkspace] = useState<WorkspaceInfo | null>(null);
+  const [needsWorkspace, setNeedsWorkspace] = useState(false);
+  const [boardError, setBoardError] = useState<string | null>(null);
+  const [seeding, setSeeding] = useState(false);
   const [view, setView] = useState<View>("whiteboard");
   const [companyFilter, setCompanyFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -82,21 +93,66 @@ function Home() {
   };
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // ---- auth session ----
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(LS_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as AppState;
-        const palette = new Map(seedState().companies.map((c) => [c.id, c.color]));
-        parsed.companies = parsed.companies.map((c) => ({ ...c, color: palette.get(c.id) ?? c.color }));
-        setState(parsed);
-      }
-    } catch { /* fresh seed */ }
-    setHydrated(true);
+    if (!supabaseConfigured) { setAuthReady(true); return; }
+    const db = supabase();
+    db.auth.getSession().then(({ data }) => {
+      setUser(data.session?.user ?? null);
+      setAuthReady(true);
+    });
+    const { data: sub } = db.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+      setAuthReady(true);
+      if (!session) { setWorkspace(null); setNeedsWorkspace(false); setState(EMPTY_STATE); }
+    });
+    return () => sub.subscription.unsubscribe();
   }, []);
+
+  // ---- workspace + board load + realtime ----
   useEffect(() => {
-    if (hydrated) localStorage.setItem(LS_KEY, JSON.stringify(state));
-  }, [state, hydrated]);
+    if (!user) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const spaces = await fetchWorkspaces();
+        if (cancelled) return;
+        if (spaces.length === 0) { setNeedsWorkspace(true); return; }
+        setNeedsWorkspace(false);
+        setWorkspace(spaces[0]);
+        setState(await fetchBoard(spaces[0].id));
+        setBoardError(null);
+      } catch (e) {
+        if (!cancelled) setBoardError(e instanceof Error ? e.message : "Could not load the board");
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [user]);
+
+  useEffect(() => {
+    if (!workspace) return;
+    return subscribeBoard(workspace.id, () => {
+      fetchBoard(workspace.id).then(setState).catch(() => { /* keep current board */ });
+    });
+  }, [workspace]);
+
+  const reloadBoard = async (wsId: string) => {
+    setState(await fetchBoard(wsId));
+  };
+
+  const seedSample = async () => {
+    if (!workspace || seeding) return;
+    setSeeding(true);
+    try {
+      await seedSampleData(workspace.id);
+      await reloadBoard(workspace.id);
+      showToast("Sample companies, trucks and loads added");
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : "Could not add sample data");
+    } finally {
+      setSeeding(false);
+    }
+  };
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -146,21 +202,37 @@ function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
-  // ---- actions ----
-  const updateLoad = (id: string, patch: Partial<Load>, activity?: string) =>
-    setState((s) => ({
-      ...s,
-      loads: s.loads.map((l) =>
-        l.id === id
-          ? { ...l, ...patch, activity: activity ? [...l.activity, { at: "Now", text: activity }] : l.activity }
-          : l
-      ),
-    }));
+  // ---- actions (optimistic UI + Supabase write; realtime syncs other users) ----
+  const persistLoad = (load: Load) => {
+    if (!workspace) return;
+    saveLoadRow(workspace.id, load).catch((e) =>
+      showToast(e instanceof Error ? `Save failed: ${e.message}` : "Save failed"));
+  };
+
+  const updateLoad = (id: string, patch: Partial<Load>, activity?: string) => {
+    const current = state.loads.find((l) => l.id === id);
+    if (!current) return;
+    const next: Load = {
+      ...current, ...patch,
+      activity: activity ? [...current.activity, { at: "Now", text: activity }] : current.activity,
+    };
+    setState((s) => ({ ...s, loads: s.loads.map((l) => (l.id === id ? next : l)) }));
+    persistLoad(next);
+  };
 
   const saveLoad = (load: Load, isNew: boolean) => {
     setState((s) => ({ ...s, loads: isNew ? [load, ...s.loads] : s.loads.map((l) => (l.id === load.id ? load : l)) }));
     setModal(null);
+    persistLoad(load);
     showToast(isNew ? `Load ${load.ref} added to the board` : `Load ${load.ref} updated`);
+  };
+
+  const openAddLoad = (preset?: { driverId?: string; date?: string }) => {
+    if (state.companies.length === 0) {
+      showToast("Add sample data first, or create a company");
+      return;
+    }
+    setModal({ mode: "add", ...preset });
   };
 
   const askAi = (q: string) => {
@@ -173,7 +245,8 @@ function Home() {
     setAiAnswer(
       `This week: ${money(revenue)} booked revenue across ${weekLoads.length} loads. ` +
       `${pending.length} loads still need a driver (${pending.map((l) => `${l.origin} → ${l.destination} ${money(l.rate)}`).join("; ")}). ` +
-      `Available drivers right now: ${avail || "none"}. Best paying lane on the board: ${best.origin} → ${best.destination} at $${(best.rate / best.miles).toFixed(2)}/mi.`
+      `Available drivers right now: ${avail || "none"}.` +
+      (best ? ` Best paying lane on the board: ${best.origin} → ${best.destination} at $${(best.rate / best.miles).toFixed(2)}/mi.` : " No loads on the board yet.")
     );
   };
 
@@ -197,6 +270,36 @@ function Home() {
     : id === "documents" ? state.documents.filter((d) => d.status === "expiring" || d.status === "missing").length
     : id === "trucks" ? availableTrucks
     : 0;
+
+  const displayName =
+    (user?.user_metadata?.full_name as string | undefined) ||
+    user?.email?.split("@")[0] || "Dispatcher";
+  const initials = displayName.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "D";
+
+  if (!authReady) {
+    return <div className="flex min-h-screen items-center justify-center bg-[var(--canvas)] text-[15px] font-bold text-[var(--muted)]">Loading your whiteboard…</div>;
+  }
+  if (!supabaseConfigured) {
+    return (
+      <AuthShell title="Backend not configured">
+        <p className="text-[14.5px] leading-relaxed font-semibold text-[var(--muted)]">
+          Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY, then restart the app.
+        </p>
+      </AuthShell>
+    );
+  }
+  if (!user) return <AuthScreen />;
+  if (needsWorkspace) {
+    return (
+      <WorkspaceSetup
+        onCreated={async (wsId, name) => {
+          setNeedsWorkspace(false);
+          setWorkspace({ id: wsId, name, role: "admin" });
+          await reloadBoard(wsId);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[var(--canvas)] text-[var(--ink)]">
@@ -281,12 +384,13 @@ function Home() {
           </div>
 
           <div className="mt-3 flex items-center gap-2.5 rounded-xl px-2 py-2">
-            <Avatar initials="AR" color="#E64A2E" size={36} />
+            <Avatar initials={initials} color="#E64A2E" size={36} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[14px] font-bold">Ali Rizwan</p>
-              <p className="text-[12.5px] font-semibold text-[var(--muted)]">Dispatch Manager</p>
+              <p className="truncate text-[14px] font-bold">{displayName}</p>
+              <p className="truncate text-[12.5px] font-semibold text-[var(--muted)]">{workspace?.name ?? "Dispatch Manager"}</p>
             </div>
-            <button aria-label="Log out" className="cursor-pointer rounded-full p-2 text-[var(--muted)] transition hover:bg-[var(--hover)] hover:text-[var(--ink)]"><LogOut size={17} /></button>
+            <button aria-label="Log out" onClick={() => void supabase().auth.signOut()}
+              className="cursor-pointer rounded-full p-2 text-[var(--muted)] transition hover:bg-[var(--hover)] hover:text-[var(--ink)]"><LogOut size={17} /></button>
           </div>
         </aside>
 
@@ -318,7 +422,7 @@ function Home() {
             <div className="flex flex-wrap items-start gap-3">
               <div className="min-w-0 flex-1 basis-full sm:basis-auto">
                 <h1 className="text-[26px] leading-tight font-bold tracking-tight text-[var(--ink)] sm:text-[28px]">
-                  Good {new Date().getHours() < 12 ? "morning" : new Date().getHours() < 18 ? "afternoon" : "evening"}, Ali —{" "}
+                  Good {new Date().getHours() < 12 ? "morning" : new Date().getHours() < 18 ? "afternoon" : "evening"}, {displayName.split(" ")[0]} —{" "}
                   <span className="text-[var(--accent-text)]">your board is moving</span>
                 </h1>
                 <p className="mt-1 text-[14px] font-semibold text-[var(--muted)]">
@@ -343,7 +447,7 @@ function Home() {
                   <Bell size={18} />
                   {alerts.length > 0 && <span className="absolute -top-0.5 -right-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-red-500 px-1 text-[11.5px] font-bold text-[#FFFFFF]">{alerts.length}</span>}
                 </button>
-                <button onClick={() => setModal({ mode: "add" })}
+                <button onClick={() => openAddLoad()}
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#FF4D2E] px-4 py-2.5 text-[14px] font-bold text-[#1C0A05] shadow-lg shadow-black/40 transition hover:bg-[#FF5F42]">
                   <Plus size={16} /> Add Load
                 </button>
@@ -387,6 +491,26 @@ function Home() {
                 className="w-full rounded-lg border border-[var(--border)] bg-[var(--raised)] py-2.5 pr-4 pl-10 text-[14px] font-semibold shadow-sm" />
             </label>
           </header>
+
+          {boardError && (
+            <div className="mt-5 rounded-xl border border-red-500/30 bg-[var(--red-tint)] px-4 py-3 text-[14px] font-semibold text-[var(--red)]">
+              Could not load your board: {boardError}
+            </div>
+          )}
+          {workspace && state.companies.length === 0 && !boardError && (
+            <div className="card mt-5 flex flex-wrap items-center gap-3 p-5">
+              <div className="min-w-0 flex-1">
+                <p className="text-[16px] font-bold">Your board is empty</p>
+                <p className="mt-0.5 text-[13.5px] font-semibold text-[var(--muted)]">
+                  Add sample companies, trucks, drivers and loads to see the whiteboard working, then replace them with your real fleet.
+                </p>
+              </div>
+              <button onClick={() => void seedSample()} disabled={seeding}
+                className="cursor-pointer rounded-full bg-[#FF4D2E] px-5 py-2.5 text-[14px] font-bold text-[#1C0A05] transition hover:bg-[#FF5F42] disabled:cursor-not-allowed disabled:opacity-50">
+                {seeding ? "Adding…" : "Add sample data"}
+              </button>
+            </div>
+          )}
 
           {view === "whiteboard" && (
             <section className="rise mt-6" style={{ animationDelay: ".06s" }}>
@@ -501,7 +625,7 @@ function Home() {
                                       ))}
                                       {cell.length === 0 && (
                                         <button
-                                          onClick={() => setModal({ mode: "add", driverId: drv.id, date })}
+                                          onClick={() => openAddLoad({ driverId: drv.id, date })}
                                           aria-label={`Add load for ${drv.name} on ${fmtDay(date)}`}
                                           className="flex min-h-[86px] cursor-pointer items-center justify-center rounded-xl border border-dashed border-[var(--border-mid)] text-[13px] font-bold text-[var(--faint-2)] transition hover:border-[#FF4D2E] hover:bg-[var(--hover)] hover:text-[var(--accent-text)]"
                                         >
@@ -577,7 +701,7 @@ function Home() {
               company={company} driverName={(id) => driver(id)?.name ?? "Unassigned"}
               truckUnit={(id) => truck(id)?.unit ?? "—"}
               onOpen={setSelectedId}
-              onAdd={() => setModal({ mode: "add" })}
+              onAdd={() => openAddLoad()}
               onExport={exportCsv}
             />
           )}
@@ -621,7 +745,7 @@ function Home() {
                           <dd className={`font-bold ${medDays <= 21 ? "text-[var(--red)]" : ""}`}>{fmtDay(drv.medicalExpiry)}{medDays <= 21 ? ` (${medDays}d!)` : ""}</dd>
                         </div>
                       </dl>
-                      <button onClick={() => setModal({ mode: "add", driverId: drv.id })}
+                      <button onClick={() => openAddLoad({ driverId: drv.id })}
                         className="mt-4 w-full cursor-pointer rounded-full border border-[var(--border)] py-2.5 text-[13.5px] font-bold transition hover:border-[var(--border-strong)] hover:bg-[var(--hover)]">
                         Book a load for {drv.name.split(" ")[0]}
                       </button>
@@ -850,7 +974,7 @@ function Home() {
                           <span className="min-w-0 flex-1"><span className="block truncate text-[14.5px] font-bold">{d.name}</span>
                           <span className="block text-[13px] font-semibold text-[var(--muted)]">{company(d.companyId)?.name}</span></span>
                           <span className="hidden h-2 w-14 shrink-0 overflow-hidden rounded-full bg-[var(--chip)] sm:block">
-                            <span className="block h-full rounded-full bg-[#FF4D2E]" style={{ width: `${leaderboard[0].rev ? (rev / leaderboard[0].rev) * 100 : 0}%` }} />
+                            <span className="block h-full rounded-full bg-[#FF4D2E]" style={{ width: `${leaderboard[0]?.rev ? (rev / leaderboard[0].rev) * 100 : 0}%` }} />
                           </span>
                           <span className="w-16 text-right text-[14.5px] font-bold">{money(rev)}</span>
                         </li>
@@ -900,10 +1024,12 @@ function Home() {
             <DocumentsView
               documents={state.documents}
               onUpload={(name) => {
-                setState((s) => ({
-                  ...s,
-                  documents: [{ id: `doc-${Date.now()}`, name, kind: "BOL", owner: "Ali Rizwan", status: "pending", expires: iso(addDays(new Date(), 365)), size: "—" }, ...s.documents],
-                }));
+                const doc = { id: crypto.randomUUID(), name, kind: "BOL" as const, owner: displayName, status: "pending" as const, expires: iso(addDays(new Date(), 365)), size: "—" };
+                setState((s) => ({ ...s, documents: [doc, ...s.documents] }));
+                if (workspace) {
+                  addDocumentRow(workspace.id, doc).catch((e) =>
+                    showToast(e instanceof Error ? `Save failed: ${e.message}` : "Save failed"));
+                }
                 showToast(`"${name}" added — pending verification`);
               }}
             />
@@ -914,14 +1040,20 @@ function Home() {
               theme={theme}
               onToggleTheme={toggleTheme}
               companies={state.companies}
-              onFeeChange={(id, pct) => setState((s) => ({ ...s, companies: s.companies.map((c) => c.id === id ? { ...c, dispatchFeePct: pct } : c) }))}
-              onReset={() => { localStorage.removeItem(LS_KEY); setState(seedState()); setSelectedId(null); showToast("Demo data reset to the original board"); }}
+              onFeeChange={(id, pct) => {
+                setState((s) => ({ ...s, companies: s.companies.map((c) => c.id === id ? { ...c, dispatchFeePct: pct } : c) }));
+                updateCompanyFee(id, pct).catch(() => showToast("Fee could not be saved"));
+              }}
+              onReset={() => {
+                if (state.companies.length > 0) { showToast("Board already has data — sample data only fills an empty board"); return; }
+                void seedSample();
+              }}
               showToast={showToast}
             />
           )}
 
           <footer className="mt-10 pb-4 text-center text-[13px] font-semibold text-[var(--faint)]">
-            DispatchBoard · Phase 1 frontend with demo data — changes save in this browser. Backend comes in phase 2.
+            DispatchBoard · Live board — changes save to Supabase and sync to your team in real time.
           </footer>
         </main>
       </div>
@@ -1146,10 +1278,10 @@ function SettingsView({ theme, onToggleTheme, companies, onFeeChange, onReset, s
             </button>
           </div>
           <div className="card p-5">
-            <h3 className="text-[16px] font-bold">Demo data</h3>
-            <p className="mt-1 text-[13.5px] font-semibold text-[var(--muted)]">Phase 1 runs on realistic demo data saved in this browser. Reset anytime to the original board.</p>
-            <button onClick={onReset} className="mt-3 cursor-pointer rounded-full border border-red-500/30 bg-[var(--red-tint)] px-4 py-2.5 text-[13.5px] font-bold text-rose-700 transition hover:bg-[var(--red-tint)]">
-              Reset demo data
+            <h3 className="text-[16px] font-bold">Sample data</h3>
+            <p className="mt-1 text-[13.5px] font-semibold text-[var(--muted)]">Your board data is saved in Supabase and syncs live to your team. Sample data only fills an empty board.</p>
+            <button onClick={onReset} className="mt-3 cursor-pointer rounded-full border border-[var(--border)] px-4 py-2.5 text-[13.5px] font-bold transition hover:border-[var(--border-strong)] hover:bg-[var(--hover)]">
+              Add sample data
             </button>
           </div>
         </div>
@@ -1353,8 +1485,8 @@ function LoadModal({ state, modal, onClose, onSave }: {
     if (!valid) return;
     const drv = state.drivers.find((d) => d.id === form.driverId);
     const load: Load = {
-      id: base?.id ?? `l-${Date.now()}`,
-      ref: base?.ref ?? `L-${1090 + state.loads.length}`,
+      id: base?.id ?? crypto.randomUUID(),
+      ref: base?.ref ?? `L-${1000 + Math.floor(Math.random() * 9000)}`,
       companyId: form.companyId,
       driverId: form.driverId || null,
       truckId: drv?.truckId ?? base?.truckId ?? null,
@@ -1488,5 +1620,150 @@ function LoadModal({ state, modal, onClose, onSave }: {
         </form>
       </div>
     </>
+  );
+}
+
+/* ================= Auth / workspace setup ================= */
+function AuthShell({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-[var(--canvas)] px-4 py-10 text-[var(--ink)]">
+      <div className="w-full max-w-[420px]">
+        <div className="mb-6 flex items-center justify-center gap-2.5">
+          <span className="flex h-11 w-11 items-center justify-center rounded-[9px] bg-[#FF4D2E] text-[#FFFFFF]">
+            <Route size={22} />
+          </span>
+          <div>
+            <p className="text-[20px] leading-tight font-bold tracking-tight">DispatchBoard</p>
+            <p className="text-[12.5px] font-semibold whitespace-nowrap text-[var(--muted)]">One whiteboard. Every load.</p>
+          </div>
+        </div>
+        <div className="card p-6">
+          <h1 className="text-[20px] font-bold tracking-tight">{title}</h1>
+          <div className="mt-4">{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const authInputCls =
+  "w-full rounded-xl border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2.5 text-[14.5px] font-semibold focus:border-[var(--border-strong)]";
+const authLabelCls = "mb-1.5 block text-[13px] font-bold tracking-wide text-[var(--muted)] uppercase";
+
+function AuthScreen() {
+  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true); setError(null); setNotice(null);
+    try {
+      const db = supabase();
+      if (mode === "signup") {
+        const { data, error: err } = await db.auth.signUp({
+          email: email.trim(), password,
+          options: { data: { full_name: name.trim() } },
+        });
+        if (err) throw err;
+        if (!data.session) {
+          setNotice("Account created. Check your email and click the confirmation link, then log in.");
+          setMode("login");
+        }
+      } else {
+        const { error: err } = await db.auth.signInWithPassword({ email: email.trim(), password });
+        if (err) throw err;
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <AuthShell title={mode === "login" ? "Welcome back" : "Create your account"}>
+      <form onSubmit={submit} className="flex flex-col gap-4">
+        {mode === "signup" && (
+          <div>
+            <label className={authLabelCls} htmlFor="auth-name">Your name</label>
+            <input id="auth-name" className={authInputCls} value={name} onChange={(e) => setName(e.target.value)}
+              placeholder="Ali Rizwan" autoComplete="name" required />
+          </div>
+        )}
+        <div>
+          <label className={authLabelCls} htmlFor="auth-email">Email</label>
+          <input id="auth-email" type="email" className={authInputCls} value={email}
+            onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com"
+            autoComplete="email" required />
+        </div>
+        <div>
+          <label className={authLabelCls} htmlFor="auth-password">Password</label>
+          <input id="auth-password" type="password" className={authInputCls} value={password}
+            onChange={(e) => setPassword(e.target.value)} placeholder="••••••••"
+            autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={6} required />
+        </div>
+        {error && <p className="rounded-xl border border-red-500/30 bg-[var(--red-tint)] px-3.5 py-2.5 text-[13.5px] font-semibold text-[var(--red)]">{error}</p>}
+        {notice && <p className="rounded-xl border border-emerald-500/30 bg-[var(--green-tint)] px-3.5 py-2.5 text-[13.5px] font-semibold text-[var(--green)]">{notice}</p>}
+        <button type="submit" disabled={busy}
+          className="cursor-pointer rounded-full bg-[#FF4D2E] py-3 text-[14.5px] font-bold text-[#1C0A05] transition hover:bg-[#FF5F42] disabled:cursor-not-allowed disabled:opacity-50">
+          {busy ? "Please wait…" : mode === "login" ? "Log in to your board" : "Create account"}
+        </button>
+      </form>
+      <p className="mt-4 text-center text-[13.5px] font-semibold text-[var(--muted)]">
+        {mode === "login" ? "New to DispatchBoard? " : "Already have an account? "}
+        <button onClick={() => { setMode(mode === "login" ? "signup" : "login"); setError(null); setNotice(null); }}
+          className="cursor-pointer font-bold text-[var(--accent-text)] hover:underline">
+          {mode === "login" ? "Create an account" : "Log in"}
+        </button>
+      </p>
+    </AuthShell>
+  );
+}
+
+function WorkspaceSetup({ onCreated }: { onCreated: (wsId: string, name: string) => Promise<void> }) {
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true); setError(null);
+    try {
+      const wsId = await createWorkspace(name.trim());
+      await onCreated(wsId, name.trim());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create your dispatch desk.");
+      setBusy(false);
+    }
+  };
+
+  return (
+    <AuthShell title="Set up your dispatch desk">
+      <p className="text-[14px] leading-relaxed font-semibold text-[var(--muted)]">
+        This is your workspace — every carrier company, truck and load you dispatch will live here,
+        visible only to your team.
+      </p>
+      <form onSubmit={submit} className="mt-4 flex flex-col gap-4">
+        <div>
+          <label className={authLabelCls} htmlFor="ws-name">Dispatch desk name</label>
+          <input id="ws-name" className={authInputCls} value={name} onChange={(e) => setName(e.target.value)}
+            placeholder="Ali Dispatch Desk" required />
+        </div>
+        {error && <p className="rounded-xl border border-red-500/30 bg-[var(--red-tint)] px-3.5 py-2.5 text-[13.5px] font-semibold text-[var(--red)]">{error}</p>}
+        <button type="submit" disabled={busy || !name.trim()}
+          className="cursor-pointer rounded-full bg-[#FF4D2E] py-3 text-[14.5px] font-bold text-[#1C0A05] transition hover:bg-[#FF5F42] disabled:cursor-not-allowed disabled:opacity-50">
+          {busy ? "Creating…" : "Create my board"}
+        </button>
+        <button type="button" onClick={() => void supabase().auth.signOut()}
+          className="cursor-pointer text-[13.5px] font-bold text-[var(--muted)] hover:text-[var(--ink)]">
+          Log out
+        </button>
+      </form>
+    </AuthShell>
   );
 }

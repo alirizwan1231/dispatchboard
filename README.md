@@ -79,3 +79,18 @@ No chart library — charts are hand-rolled.
 3. Real document storage (rate con / BOL / POD uploads).
 4. Driver SMS/email updates, weekly owner/driver PDF reports.
 5. Deploy (Vercel) + landing page for the done-for-you service offer.
+
+## Backend (Supabase)
+
+Complete backend on Supabase (Postgres + Auth + Realtime):
+
+1. Create a Supabase project, then run `supabase/schema.sql` once in the
+   SQL editor. It creates workspaces (dispatch desks), profiles,
+   workspace_members, companies, trucks, drivers, loads and documents,
+   with Row Level Security so each desk only sees its own data, a signup
+   trigger that creates profiles, a `create_workspace()` RPC, and realtime
+   on the board tables. The script is idempotent.
+2. Copy `.env.example` to `.env.local` and fill in the project URL and
+   publishable (anon) key. Never put the service_role key in the frontend.
+3. `npm run dev`, sign up, create your dispatch desk, and use
+   "Add sample data" on the empty board to test with realistic data.
