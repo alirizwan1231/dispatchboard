@@ -1,4 +1,4 @@
-# DispatchBoard — Dispatch Whiteboard (Phase 1: Frontend)
+# DispatchBoard — Dispatch Whiteboard
 
 Advanced truck dispatch whiteboard for multi-company dispatch desks:
 every company, truck, driver and load on one weekly whiteboard.
@@ -14,15 +14,17 @@ paint. Both themes share one design language via CSS variables in
 
 ## Run locally
 
+Copy `.env.example` to `.env.local` first and fill in the Supabase
+project URL and publishable (anon) key (see **Backend (Supabase)** below).
+
 ```bash
-cd ~/workspace/dispatch-whiteboard
 npm install
 npm run dev        # http://localhost:3000
 # or production:
 npm run build && npm run start
 ```
 
-## What's built (all interactive, demo data)
+## What's built
 
 - **Whiteboard** — KPI cards (label, icon chip, big number, delta) (active loads, weekly revenue, available
   trucks, on-time, pending) with AI insight line; weekly Mon–Sun grid
@@ -49,36 +51,40 @@ npm run build && npm run start
 - **Documents** — rate cons, BOLs, PODs, insurance, W9, CDL, medical
   cards with verified/pending/expiring/missing states + upload UI.
 - **Settings** — workspace name, team & roles, per-company dispatch
-  fee defaults (editable, live), notification toggles, reset demo data.
+  fee defaults (editable, live), notification toggles, sample-data loader.
 - **Dispatch AI bar** — answers from live board data (pending loads,
   available drivers, best $/mile lane) with suggestion chips.
-- State persists in `localStorage`; refresh keeps your changes.
+- Board data lives in Supabase (Postgres + Realtime): sign up,
+  create a dispatch desk (workspace), and changes sync live to
+  everyone on that desk. Row Level Security keeps each desk's
+  companies, trucks, drivers and loads private to its members.
 
-Demo seed: 4 companies, 8 drivers, 10 trucks, 19 loads for the
-current week (dates generated relative to today, so the board is
-always "this week").
+A new desk starts empty; "Add sample data" on the empty board loads
+realistic sample companies, drivers, trucks and loads for the current
+week so the board can be tried before real data goes in.
 
 ## Structure
 
 ```
-src/lib/data.ts     Typed models + seed data (the data layer)
+src/lib/data.ts     Typed models + sample data
+src/lib/supabase.ts Supabase browser client (env-driven)
+src/lib/db.ts       Workspace/board queries + realtime subscription
+supabase/schema.sql Tables, RLS policies, signup trigger, create_workspace()
 src/app/page.tsx    App shell + all views + detail panel + modal
 src/app/layout.tsx  Font (Inter) + metadata + theme init script
 src/app/globals.css Theme tokens (dark + light CSS variables)
 screenshots/        Verified screenshots (dark/light, 1440/1280/375, detail, reports, modal)
 ```
 
-Stack: Next.js (App Router) + TypeScript + Tailwind CSS 4 + lucide-react.
+Stack: Next.js (App Router) + TypeScript + Tailwind CSS 4 + lucide-react
++ Supabase (Postgres, Auth, Realtime).
 No chart library — charts are hand-rolled.
 
-## Next (Phase 2: backend)
+## Next
 
-1. Auth + multi-tenant workspaces (company isolation, roles).
-2. Database (Postgres/Supabase free tier) replacing `seedState()` /
-   localStorage — components only depend on the types in `src/lib/data.ts`.
-3. Real document storage (rate con / BOL / POD uploads).
-4. Driver SMS/email updates, weekly owner/driver PDF reports.
-5. Deploy (Vercel) + landing page for the done-for-you service offer.
+1. Real document storage (rate con / BOL / POD uploads).
+2. Driver SMS/email updates, weekly owner/driver PDF reports.
+3. Landing page for the done-for-you service offer.
 
 ## Backend (Supabase)
 
